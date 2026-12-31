@@ -24,7 +24,7 @@ export function TemplatesView() {
           </p>
         </div>
 
-        {/* 3 Polished 6–8s Instant 3D Showcase Starters */}
+        {/* 4 Polished 6–8s Instant 3D Showcase Starters */}
         <section className="space-y-3" data-testid="showcase-templates-section">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -34,7 +34,7 @@ export function TemplatesView() {
             <span className="text-[11px] font-mono text-[#7c8599]">Procedural Three.js + Kinetic 2D</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {INSTANT_SHOWCASE_TEMPLATES.map((tpl) => (
               <article
                 key={tpl.id}

@@ -8,12 +8,14 @@ import {
   Pencil,
   Play,
   Plus,
+  Share2,
   Trash2,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ASPECT_PRESETS, VISUAL_STYLE_PRESETS } from '../../../shared/presets/stylePresets';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type { Project, StylePresetId } from '../../../shared/types/project';
+import { decodeProjectShare, encodeProjectShare } from '../shareProject';
 import { INSTANT_SHOWCASE_TEMPLATES } from '../../templates/showcaseTemplates';
 
 export function ProjectsView() {
@@ -29,13 +31,55 @@ export function ProjectsView() {
   const importProjectBackupJson = useStudioStore((s) => s.importProjectBackupJson);
   const setActiveSection = useStudioStore((s) => s.setActiveSection);
   const pushNotice = useStudioStore((s) => s.pushNotice);
+  const initialized = useStudioStore((s) => s.initialized);
 
+  const consumedShareHash = useRef<string | null>(null);
   const handleLaunchLiveDemo = async (templateId: string) => {
     const tpl = INSTANT_SHOWCASE_TEMPLATES.find((t) => t.id === templateId);
     if (!tpl) return;
     await createProjectFromObject(tpl.buildProject(), true);
     setCurrentTime(0);
     setIsPlaying(true);
+  };
+
+  useEffect(() => {
+    if (!initialized) return;
+    const shareHash = window.location.hash;
+    if (!shareHash.includes('share=') || consumedShareHash.current === shareHash) return;
+    consumedShareHash.current = shareHash;
+
+    void (async () => {
+      try {
+        const sharedProject = await decodeProjectShare(shareHash);
+        const uniqueId = `proj_shared_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        await createProjectFromObject({ ...sharedProject, projectId: uniqueId }, true);
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        setCurrentTime(0);
+        setIsPlaying(true);
+      } catch (error) {
+        pushNotice(
+          'error',
+          error instanceof Error ? error.message : 'Unable to open the shared project link.',
+        );
+      }
+    })();
+  }, [initialized, createProjectFromObject, pushNotice, setCurrentTime, setIsPlaying]);
+
+  const handleShareProject = async (project: Project) => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard access is unavailable in this browser.');
+      }
+      const shareHash = await encodeProjectShare(project);
+      const shareUrl = `${window.location.origin}${window.location.pathname}${shareHash}`;
+      await navigator.clipboard.writeText(shareUrl);
+      pushNotice('success', `Share link copied for "${project.name}".`);
+    } catch (error) {
+      pushNotice(
+        'error',
+        error instanceof Error ? `Could not create share link: ${error.message}` : 'Could not create share link.',
+      );
+    }
   };
 
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -183,7 +227,7 @@ export function ProjectsView() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             {INSTANT_SHOWCASE_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.id}
@@ -313,6 +357,16 @@ export function ProjectsView() {
                       </button>
 
                       <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void handleShareProject(proj)}
+                          aria-label={`Copy share link for ${proj.name}`}
+                          title="Share Project Link"
+                          className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span className="ml-1 text-[11px]">Share</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => {

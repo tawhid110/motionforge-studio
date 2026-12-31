@@ -76,17 +76,21 @@
 
 ## Milestone 5: "Instant Wow" Showcase Demos & Serverless Share Links
 
-- [ ] Upgrade `src/features/templates/` with 4 immediately playable, high-polish 6–10s showcase projects combining procedural 3D rigs, animated typography, callouts, camera moves, and captions:
-  - [ ] `3D Human Eye Anatomy Explainer` (16:9, `procedural_eyeball`)
-  - [ ] `DNA Double Helix — Vertical Short` (9:16, `procedural_dna_helix`)
-  - [ ] `Solar System Orbital Dynamics` (16:9, `procedural_solar_system`)
-  - [ ] `Neural Brain Signal Flow` (16:9, `procedural_brain`)
-- [ ] Add a prominent **"Try Live Demo"** showcase strip on the Projects Hub so first-time visitors can launch and watch a full 3D+2D project in one click.
-- [ ] Add **"Share Project Link"** for code/procedural projects: compress the project JSON/pseudocode into a URL hash (`#share=...` using browser `CompressionStream` / base64url fallback) so users can share playable animations with zero backend.
+- [x] Upgrade `src/features/templates/` with 4 immediately playable 6–10s showcase projects combining procedural 3D rigs, animated typography, callouts, camera moves, and captions:
+  - [x] `3D Human Eye Anatomy Explainer` (16:9, `procedural_eyeball`)
+  - [x] `DNA Double Helix — Vertical Short` (9:16, `procedural_dna_helix`)
+  - [x] `Solar System Orbital Dynamics` (16:9, `procedural_solar_system`)
+  - [x] `Neural Brain Signal Flow` (16:9, `procedural_brain`)
+- [x] Extend the Projects Hub **"Try Live Demo"** strip to all four, with one-click playback of the full 3D+2D project.
+- [x] Add **"Share Project Link"**: compress project JSON into `#share=...` with `CompressionStream` and base64url fallback; validate and open shared projects locally without a backend.
 
 ### Milestone 5 Verification
 
-Pending.
+- All four showcase projects pass `validateProjectPayload`, have the requested aspect ratios, captions, text, callouts, camera motion, and procedural models.
+- Share-link tests cover gzip/base64url round trips, fallback encoding, malformed data, and schema rejection.
+- `npm run lint`: passed.
+- `npm test`: 47 passed, 0 failed.
+- `npm run build`: passed with 0 warnings; largest generated JS chunk remains 217.54 kB.
 
 ## Milestone 6: Responsive Mobile Studio & Power-User UX
 

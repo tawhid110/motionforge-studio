@@ -10,6 +10,7 @@ import { parsePseudocodeToProject, serializeProjectToPseudocode } from '../pseud
 import { SAMPLE_PSEUDOCODE, SAMPLE_TS_SCRIPT } from '../samples';
 import { executeSandboxedSceneScript } from '../sandboxRunner';
 import type { CodeEditorMode, ParseDiagnostic } from '../types';
+import { CodeEditorHeader } from './CodeEditorHeader';
 import {
   CodeEditorDiagnostics,
   CodeEditorModeSwitcher,
@@ -17,7 +18,6 @@ import {
   ParsedProjectPanel,
   PseudocodeCommandReference,
 } from './CodeEditorPanels';
-import { CodeEditorHeader } from './CodeEditorHeader';
 import { LiveCanvasPreview } from './LiveCanvasPreview';
 
 export function CodeEditorView() {
@@ -45,7 +45,6 @@ export function CodeEditorView() {
   const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Real-time debounced Pseudocode DSL parsing when side-by-side Live Preview is enabled
   useEffect(() => {
     if (!livePreviewEnabled || mode !== 'pseudocode') return;
     const timer = window.setTimeout(() => {
@@ -250,9 +249,8 @@ export function CodeEditorView() {
   };
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto bg-[#0e1014] p-4 sm:p-6 lg:p-8">
+    <div className="h-full min-h-0 overflow-y-auto bg-[#0E1512] p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-5">
-        {/* Header */}
         <CodeEditorHeader
           activeProjectAvailable={Boolean(activeProject)}
           onLoadActiveProject={handleLoadActiveProject}
@@ -260,7 +258,6 @@ export function CodeEditorView() {
           onExportJsonFile={handleExportJsonFile}
         />
 
-        {/* Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CodeEditorModeSwitcher
             mode={mode}
@@ -270,19 +267,19 @@ export function CodeEditorView() {
             }}
           />
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setLivePreviewEnabled((prev) => !prev)}
               aria-pressed={livePreviewEnabled}
               data-testid="toggle-live-preview"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded border text-xs font-medium transition-colors ${
+              className={`min-h-[44px] flex items-center gap-2 px-3.5 rounded-xl border text-[13px] font-medium transition active:scale-[0.98] ${
                 livePreviewEnabled
-                  ? 'bg-[#152438] border-[#2c4e75] text-[#93c5fd]'
-                  : 'bg-[#14171d] border-[#252b38] text-[#8b93a5] hover:text-[#e6e9f0]'
+                  ? 'bg-[#1E2B24] border-[#8FBF9F]/60 text-[#8FBF9F]'
+                  : 'bg-[#16201B] border-[#26362E] text-[#9BB0A5] hover:text-[#EEF3EF]'
               }`}
             >
-              {livePreviewEnabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              {livePreviewEnabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
               <span>Live Preview: {livePreviewEnabled ? 'On' : 'Off'}</span>
             </button>
 
@@ -290,32 +287,29 @@ export function CodeEditorView() {
               type="button"
               onClick={() => void handleValidateAndBuild()}
               disabled={running}
-              className="flex items-center gap-1.5 px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-50 text-white text-xs font-semibold transition-colors"
+              className="min-h-[44px] flex items-center gap-2 px-4 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] disabled:opacity-50 text-[#0E1512] text-[13px] font-semibold transition active:scale-[0.98]"
             >
-              <Play className="w-3.5 h-3.5" />
-              <span>{running ? 'Running...' : 'Validate & Build Scenes'}</span>
+              <Play className="w-4 h-4 fill-current" />
+              <span>{running ? 'Running...' : 'Validate & Build'}</span>
             </button>
           </div>
         </div>
 
-        {/* Two-column Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left: Line-Numbered Code Pane */}
-          <div className="lg:col-span-7 flex flex-col gap-3">
+          <div className="lg:col-span-7 flex flex-col gap-4">
             {mode === 'script' && (
-              <div className="rounded bg-[#111c24] border border-[#1f3b4d] px-3.5 py-2.5 text-xs text-[#93c5fd] flex items-start gap-2">
-                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#38bdf8]" />
+              <div className="rounded-xl bg-[#16201B] border border-[#26362E] px-4 py-3 text-[13px] text-[#EEF3EF] flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#8FBF9F]" />
                 <span>
-                  Scripts run inside an isolated opaque-origin sandboxed iframe with network, DOM, and storage access blocked and a strict 1.8s execution timeout.
+                  Scripts run inside an isolated sandboxed iframe with network, DOM, and storage access blocked and a strict 1.8s timeout.
                 </span>
               </div>
             )}
 
-            <div className="rounded-lg bg-[#11141b] border border-[#252b38] overflow-hidden flex min-h-[420px]">
-              {/* Line Number Gutter */}
+            <div className="rounded-xl bg-[#16201B] border border-[#26362E] overflow-hidden flex min-h-[380px]">
               <div
                 aria-hidden="true"
-                className="w-11 bg-[#0c0e13] border-r border-[#1f2430] py-3 px-2 text-right font-mono text-[11px] leading-[1.6] text-[#556075] select-none shrink-0"
+                className="w-11 bg-[#0E1512] border-r border-[#26362E] py-3 px-2 text-right font-mono text-[12px] leading-[1.6] text-[#9BB0A5]/65 select-none shrink-0"
               >
                 {Array.from({ length: lineCount }, (_, i) => (
                   <div key={i}>{i + 1}</div>
@@ -327,24 +321,19 @@ export function CodeEditorView() {
                 spellCheck={false}
                 value={currentCode}
                 onChange={(e) => setCurrentCode(e.target.value)}
-                rows={Math.max(20, lineCount)}
-                className="flex-1 bg-transparent p-3 font-mono text-xs leading-[1.6] text-[#e6e9f0] focus:outline-none resize-none overflow-x-auto whitespace-pre"
+                rows={Math.max(18, lineCount)}
+                className="flex-1 bg-transparent p-3 font-mono text-[13px] leading-[1.6] text-[#EEF3EF] focus:outline-none resize-none overflow-x-auto whitespace-pre"
               />
             </div>
 
-            {mode === 'pseudocode' && (
-              <PseudocodeCommandReference />
-            )}
+            {mode === 'pseudocode' && <PseudocodeCommandReference />}
           </div>
 
-          {/* Right: Diagnostics + Unified Scene Preview + Apply Actions */}
           <div className="lg:col-span-5 space-y-4">
             <CodeEditorDiagnostics diagnostics={diagnostics} onJumpToLine={jumpToDiagnosticLine} />
 
-            {/* Side-by-side Live 2D/3D Canvas Preview */}
             {livePreviewEnabled && parsedProject && <LiveCanvasPreview project={parsedProject} />}
 
-            {/* Parsed Project Output */}
             {parsedProject ? (
               <ParsedProjectPanel
                 project={parsedProject}
@@ -354,15 +343,14 @@ export function CodeEditorView() {
                 onRequestReplace={() => setConfirmReplaceOpen(true)}
               />
             ) : (
-              <div className="rounded-lg bg-[#14171d] border border-[#252b38] p-8 text-center space-y-2 text-xs text-[#8b93a5]">
-                Fix the validation errors above and click &ldquo;Validate &amp; Build Scenes&rdquo; to preview and open in the Video Editor.
+              <div className="rounded-xl bg-[#16201B] border border-[#26362E] p-8 text-center text-[13px] text-[#9BB0A5]">
+                Fix the validation errors above and tap &ldquo;Validate &amp; Build&rdquo; to preview and open in the Video Editor.
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Confirm Replace Modal */}
       {confirmReplaceOpen && (
         <ConfirmReplaceDialog
           activeProject={activeProject}

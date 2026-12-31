@@ -55,7 +55,6 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
   const timelineWidthPx = Math.max(760, Math.ceil((totalDuration + 2) * timelineZoom));
   const sortedTracks = [...project.tracks].sort((a, b) => a.order - b.order);
 
-  // Compute global start offset for each scene
   const sceneOffsets: Array<{ id: string; name: string; start: number; duration: number; engine: string }> = [];
   let cursor = 0;
   for (const s of project.scenes) {
@@ -149,17 +148,18 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
     window.addEventListener('pointercancel', onCancel);
   };
 
+  // Cohesive Forest & Sage botanical clip colors (zero blue/neon)
   const trackColorClass = (kind: SceneObject['kind']) => {
     switch (kind) {
       case 'model3d':
-        return 'bg-[#1d3557] border-[#3b82f6] text-[#dbeafe]';
+        return 'bg-[#1F352A] border-[#8FBF9F] text-[#EEF3EF]';
       case 'text':
-        return 'bg-[#2a2442] border-[#8b5cf6] text-[#ede9fe]';
+        return 'bg-[#2A291F] border-[#C4B68C] text-[#F4EFE0]';
       case 'educational':
       case 'shape':
-        return 'bg-[#16343c] border-[#06b6d4] text-[#cffafe]';
+        return 'bg-[#1B2D26] border-[#6D947B] text-[#E3EFE8]';
       default:
-        return 'bg-[#2c2b1f] border-[#d97706] text-[#fef3c7]';
+        return 'bg-[#27231E] border-[#B29B7B] text-[#F2ECE2]';
     }
   };
 
@@ -171,7 +171,7 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
 
   return (
     <div
-      className={`${mobile ? 'h-full border-t-0' : 'h-[248px] border-t'} bg-[#12151b] border-[#252a36] flex flex-col shrink-0 select-none`}
+      className={`${mobile ? 'h-full border-t-0' : 'h-[248px] border-t'} bg-[#0E1512] border-[#26362E] flex flex-col shrink-0 select-none`}
     >
       <TimelineToolbar
         project={project}
@@ -180,35 +180,31 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
         onZoomChange={setTimelineZoom}
       />
 
-      {/* Tracks + Scrollable Ruler/Lanes */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         <TimelineTrackHeaders tracks={sortedTracks} onReorder={reorderTrack} onUpdate={updateTrack} />
 
-        {/* Scrollable Time Grid */}
         <div className="flex-1 overflow-auto relative">
           <div style={{ width: `${timelineWidthPx}px` }} className="relative min-h-full">
-            {/* Scrubbable Time Ruler */}
             <div
               ref={rulerRef}
               onPointerDown={handleRulerPointerDown}
               onPointerMove={handleRulerPointerMove}
               onPointerUp={handleRulerPointerEnd}
               onPointerCancel={handleRulerPointerEnd}
-              className="h-7 border-b border-[#222835] bg-[#14171e] relative cursor-ew-resize touch-none"
+              className="h-7 border-b border-[#26362E] bg-[#16201B] relative cursor-ew-resize touch-none"
             >
               {ticks.map((sec) => (
                 <div
                   key={sec}
                   style={{ left: `${sec * timelineZoom}px` }}
-                  className="absolute top-0 bottom-0 border-l border-[#2a3142] pl-1 text-[10px] font-mono text-[#7c8599] pt-1"
+                  className="absolute top-0 bottom-0 border-l border-[#26362E] pl-1 text-[11px] font-mono text-[#9BB0A5] pt-1"
                 >
                   {sec}s
                 </div>
               ))}
             </div>
 
-            {/* Scene Sequence Strip */}
-            <div className="h-8 border-b border-[#1f2430] relative bg-[#101319]">
+            <div className="h-8 border-b border-[#26362E] relative bg-[#111A16]">
               {sceneOffsets.map((sc) => {
                 const isSelected = sc.id === selectedSceneId;
                 return (
@@ -220,10 +216,10 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
                       left: `${sc.start * timelineZoom}px`,
                       width: `${Math.max(24, sc.duration * timelineZoom - 2)}px`,
                     }}
-                    className={`absolute top-1 bottom-1 rounded px-2 text-left text-[11px] font-medium truncate border transition-colors ${
+                    className={`absolute top-1 bottom-1 rounded-lg px-2 text-left text-[12px] font-medium truncate border transition-colors ${
                       isSelected
-                        ? 'bg-[#22304a] border-[#3b82f6] text-white'
-                        : 'bg-[#1a1f2b] border-[#2c3446] text-[#b4bdd0] hover:border-[#414c66]'
+                        ? 'bg-[#8FBF9F] border-[#8FBF9F] text-[#0E1512]'
+                        : 'bg-[#16201B] border-[#26362E] text-[#EEF3EF] hover:bg-[#1E2B24]'
                     }`}
                   >
                     {sc.name}
@@ -232,16 +228,13 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
               })}
             </div>
 
-            {/* Individual Track Lanes */}
             {sortedTracks.map((track) => {
               const isAudioTrack = track.type === 'audio' || track.type === 'narration';
 
               return (
                 <div
                   key={track.id}
-                  className={`h-9 border-b border-[#1e232e] relative ${
-                    track.hidden ? 'opacity-40' : ''
-                  }`}
+                  className={`h-9 border-b border-[#1E2B24] relative ${track.hidden ? 'opacity-40' : ''}`}
                 >
                   {!isAudioTrack &&
                     project.scenes.map((scene) => {
@@ -271,25 +264,23 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
                               }
                             }}
                             style={{ left: `${leftPx}px`, width: `${widthPx}px` }}
-                            className={`absolute top-1 bottom-1 rounded border px-1.5 flex items-center justify-between overflow-hidden cursor-grab active:cursor-grabbing touch-none ${trackColorClass(
+                            className={`absolute top-1 bottom-1 rounded-lg border px-1.5 flex items-center justify-between overflow-hidden cursor-grab active:cursor-grabbing touch-none ${trackColorClass(
                               obj.kind,
-                            )} ${isSelected ? 'ring-1 ring-white' : ''}`}
+                            )} ${isSelected ? 'ring-1 ring-[#EEF3EF]' : ''}`}
                           >
-                            <span className="text-[10px] font-medium truncate">{obj.name}</span>
+                            <span className="text-[11px] font-medium truncate">{obj.name}</span>
 
-                            {/* Keyframe diamonds rendered at real local timestamps */}
                             {obj.keyframes.map((kf) => (
                               <span
                                 key={kf.id}
                                 title={`${kf.property} = ${kf.value} @ ${kf.time}s`}
                                 style={{ left: `${Math.min(widthPx - 8, Math.max(4, kf.time * timelineZoom))}px` }}
-                                className="absolute bottom-0.5 text-[9px] text-[#fbbf24] pointer-events-none"
+                                className="absolute bottom-0.5 text-[9px] text-[#C4B68C] pointer-events-none"
                               >
                                 ◆
                               </span>
                             ))}
 
-                            {/* Resize right handle */}
                             {!track.locked && !obj.locked && (
                               <div
                                 onPointerDown={(e) =>
@@ -304,7 +295,7 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
                                   })
                                 }
                                 title="Drag to resize clip duration"
-                                className="w-2 h-full cursor-ew-resize hover:bg-white/30 shrink-0 -mr-1 touch-none"
+                                className="w-2 h-full cursor-ew-resize hover:bg-white/25 shrink-0 -mr-1 touch-none"
                               />
                             )}
                           </div>
@@ -339,21 +330,20 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
                               }
                             }}
                             style={{ left: `${leftPx}px`, width: `${widthPx}px` }}
-                            className={`absolute top-1 bottom-1 rounded border px-1.5 flex items-center justify-between overflow-hidden cursor-grab touch-none bg-[#153129] border-[#10b981] text-[#d1fae5] ${
-                              isSelected ? 'ring-1 ring-white' : ''
+                            className={`absolute top-1 bottom-1 rounded-lg border px-1.5 flex items-center justify-between overflow-hidden cursor-grab touch-none bg-[#172B23] border-[#8FBF9F] text-[#EEF3EF] ${
+                              isSelected ? 'ring-1 ring-[#EEF3EF]' : ''
                             }`}
                           >
-                            {/* Real Audio Waveform Bars */}
-                            <div className="absolute inset-0 flex items-center gap-[1px] px-1 opacity-45 pointer-events-none">
+                            <div className="absolute inset-0 flex items-center gap-[1px] px-1 opacity-40 pointer-events-none">
                               {clip.waveformPeaks.slice(0, 64).map((peak, idx) => (
                                 <div
                                   key={idx}
                                   style={{ height: `${Math.max(12, Math.round(peak * 90))}%` }}
-                                  className="flex-1 bg-[#34d399] rounded-xs"
+                                  className="flex-1 bg-[#8FBF9F] rounded-xs"
                                 />
                               ))}
                             </div>
-                            <span className="relative z-10 text-[10px] font-medium truncate drop-shadow">
+                            <span className="relative z-10 text-[11px] font-medium truncate drop-shadow">
                               {clip.name}
                             </span>
                             {!track.locked && (
@@ -368,7 +358,7 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
                                     maxSceneDuration: totalDuration,
                                   })
                                 }
-                                className="relative z-10 w-2 h-full cursor-ew-resize hover:bg-white/30 shrink-0 -mr-1 touch-none"
+                                className="relative z-10 w-2 h-full cursor-ew-resize hover:bg-white/25 shrink-0 -mr-1 touch-none"
                               />
                             )}
                           </div>
@@ -378,12 +368,12 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
               );
             })}
 
-            {/* Playhead Line */}
+            {/* Muted Coral Playhead */}
             <div
               style={{ left: `${currentTime * timelineZoom}px` }}
-              className="absolute top-0 bottom-0 w-px bg-[#ef4444] pointer-events-none z-20"
+              className="absolute top-0 bottom-0 w-px bg-[#D97777] pointer-events-none z-20"
             >
-              <div className="w-2.5 h-2.5 -ml-[4.5px] bg-[#ef4444] rotate-45 -mt-1" />
+              <div className="w-2.5 h-2.5 -ml-[4.5px] bg-[#D97777] rotate-45 -mt-1" />
             </div>
           </div>
         </div>

@@ -1,11 +1,11 @@
-import { Copy, Download, Pencil, Share2, Trash2 } from 'lucide-react';
+import { Copy, Download, MoreHorizontal, Pencil, Share2, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { Project } from '../../../shared/types/project';
 
 export function ProjectCard({
   project,
   isRenaming,
   renameDraft,
-  formattedUpdatedAt,
   onRenameDraftChange,
   onOpen,
   onShare,
@@ -19,7 +19,6 @@ export function ProjectCard({
   project: Project;
   isRenaming: boolean;
   renameDraft: string;
-  formattedUpdatedAt: string;
   onRenameDraftChange: (value: string) => void;
   onOpen: () => void;
   onShare: () => void;
@@ -30,36 +29,67 @@ export function ProjectCard({
   onExport: () => void;
   onDelete: () => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
   const isPortrait = project.height > project.width;
   const isSquare = project.width === project.height;
   const ratioText = isSquare ? '1:1' : isPortrait ? '9:16' : '16:9';
+  const sceneCountLabel = `${project.scenes.length} ${project.scenes.length === 1 ? 'scene' : 'scenes'}`;
+  const firstScene = project.scenes[0];
+  const has3D = project.scenes.some(
+    (s) => s.engine === 'threejs' || s.engine === 'mixed' || s.objects.some((o) => o.kind === 'model3d'),
+  );
 
   return (
-    <article className="rounded-lg bg-[#14171d] border border-[#252a36] hover:border-[#394256] transition-colors flex flex-col overflow-hidden">
+    <article className="rounded-xl bg-[#16201B] border border-[#26362E] hover:border-[#364B40] transition-colors flex flex-col">
+      {/* True-aspect-ratio large preview thumbnail */}
       <button
         type="button"
         onClick={onOpen}
-        className="h-36 w-full bg-[#0c0e13] border-b border-[#222732] relative flex flex-col items-center justify-center p-4 text-center group"
+        className="w-full h-48 bg-[#0E1512] border-b border-[#26362E] rounded-t-xl p-4 flex items-center justify-center group overflow-hidden"
       >
         <div
-          className="border border-[#2d3648] rounded bg-[#151a24] flex flex-col items-center justify-center px-3 py-2 transition-transform group-hover:scale-[1.03]"
+          className="rounded-lg border border-[#26362E] bg-[#16201B] relative flex flex-col items-center justify-center px-3 py-3 text-center transition-transform group-hover:scale-[1.02] overflow-hidden"
           style={{
-            width: isPortrait ? '64px' : isSquare ? '96px' : '148px',
-            height: isPortrait ? '104px' : isSquare ? '96px' : '86px',
+            aspectRatio: `${project.width} / ${project.height}`,
+            height: isPortrait ? '100%' : isSquare ? '144px' : 'auto',
+            width: isPortrait ? 'auto' : isSquare ? '144px' : '228px',
+            maxWidth: '100%',
+            maxHeight: '100%',
           }}
         >
-          <span
-            className="w-6 h-1 rounded-full mb-2"
-            style={{ backgroundColor: project.thumbnailAccent || '#3b82f6' }}
-          />
-          <span className="text-[10px] font-semibold text-[#e2e8f0] line-clamp-2 leading-tight">
-            {project.scenes[0]?.name || project.name}
+          <div className="w-8 h-1 rounded-full bg-[#8FBF9F] mb-2.5 shrink-0" />
+          <span className="text-[13px] font-semibold text-[#EEF3EF] line-clamp-2 leading-snug">
+            {firstScene?.name || project.name}
+          </span>
+          <span className="mt-1.5 text-[11px] font-mono text-[#9BB0A5]">
+            {has3D ? '3D + 2D' : '2D Motion'}
           </span>
         </div>
-        <span className="mt-2 text-[11px] text-[#8b93a5]">{project.thumbnailLabel}</span>
       </button>
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-        <div>
+
+      {/* Card Body: Title, 1-line metadata, Open + Overflow Menu */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-4">
+        <div className="space-y-1">
           {isRenaming ? (
             <input
               value={renameDraft}
@@ -71,77 +101,106 @@ export function ProjectCard({
               }}
               autoFocus
               aria-label="Rename project"
-              className="w-full bg-[#0e1014] border border-[#3b82f6] rounded px-2 py-0.5 text-sm font-semibold text-white focus:outline-none"
+              className="w-full min-h-[44px] bg-[#0E1512] border border-[#8FBF9F] rounded-xl px-3 text-sm font-semibold text-[#EEF3EF] focus:outline-none"
             />
           ) : (
-            <h2 className="text-sm font-semibold text-[#f8fafc] truncate">{project.name}</h2>
+            <h3 className="text-sm font-semibold text-[#EEF3EF] truncate">{project.name}</h3>
           )}
-          <div className="mt-1 text-xs text-[#8b93a5] flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
-            <span>{ratioText}</span>
-            <span aria-hidden="true">·</span>
-            <span>{project.width}×{project.height}</span>
-            <span aria-hidden="true">·</span>
-            <span>{project.duration.toFixed(1)}s</span>
-            <span aria-hidden="true">·</span>
-            <span>{project.scenes.length} scenes</span>
-          </div>
-          <div className="mt-1 text-[11px] text-[#6b7487]">Modified {formattedUpdatedAt}</div>
+
+          <p className="text-[13px] text-[#9BB0A5] font-mono tabular-nums truncate">
+            {ratioText} · {project.duration.toFixed(1)}s · {sceneCountLabel}
+          </p>
         </div>
-        <div className="pt-2 border-t border-[#222732] flex items-center justify-between gap-2">
+
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onOpen}
-            className="px-3 py-1.5 rounded bg-[#222a3a] hover:bg-[#2c364b] text-xs font-semibold text-[#f1f5f9] transition-colors"
+            className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#1E2B24] hover:bg-[#8FBF9F] text-[#EEF3EF] hover:text-[#0E1512] border border-[#26362E] hover:border-[#8FBF9F] text-[13px] font-semibold transition active:scale-[0.98]"
           >
-            Open Editor
+            Open
           </button>
-          <div className="flex items-center gap-1">
+
+          <div ref={menuRef} className="relative">
             <button
               type="button"
-              onClick={onShare}
-              aria-label={`Copy share link for ${project.name}`}
-              title="Share Project Link"
-              className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={`More actions for ${project.name}`}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className="min-h-[44px] min-w-[44px] rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[#9BB0A5] hover:text-[#EEF3EF] flex items-center justify-center transition active:scale-[0.98]"
             >
-              <Share2 className="w-3.5 h-3.5" />
-              <span className="ml-1 text-[11px]">Share</span>
+              <MoreHorizontal className="w-5 h-5" />
             </button>
-            <button
-              type="button"
-              onClick={onBeginRename}
-              aria-label={`Rename ${project.name}`}
-              title="Rename project"
-              className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onDuplicate}
-              aria-label={`Duplicate ${project.name}`}
-              title="Duplicate project"
-              className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
-            >
-              <Copy className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onExport}
-              aria-label={`Export backup for ${project.name}`}
-              title="Export JSON backup"
-              className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
-            >
-              <Download className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onDelete}
-              aria-label={`Delete ${project.name}`}
-              title="Delete project"
-              className="p-1.5 rounded text-[#8b93a5] hover:text-red-400 hover:bg-[#202634]"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 bottom-12 z-30 w-48 rounded-xl bg-[#16201B] border border-[#26362E] shadow-xl p-1.5 space-y-0.5"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onShare();
+                  }}
+                  className="w-full min-h-[44px] px-3 rounded-lg text-[13px] text-[#EEF3EF] hover:bg-[#1E2B24] flex items-center gap-2.5 text-left transition"
+                >
+                  <Share2 className="w-4 h-4 text-[#8FBF9F]" />
+                  Share Link
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onBeginRename();
+                  }}
+                  className="w-full min-h-[44px] px-3 rounded-lg text-[13px] text-[#EEF3EF] hover:bg-[#1E2B24] flex items-center gap-2.5 text-left transition"
+                >
+                  <Pencil className="w-4 h-4 text-[#9BB0A5]" />
+                  Rename
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onDuplicate();
+                  }}
+                  className="w-full min-h-[44px] px-3 rounded-lg text-[13px] text-[#EEF3EF] hover:bg-[#1E2B24] flex items-center gap-2.5 text-left transition"
+                >
+                  <Copy className="w-4 h-4 text-[#9BB0A5]" />
+                  Duplicate
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onExport();
+                  }}
+                  className="w-full min-h-[44px] px-3 rounded-lg text-[13px] text-[#EEF3EF] hover:bg-[#1E2B24] flex items-center gap-2.5 text-left transition"
+                >
+                  <Download className="w-4 h-4 text-[#9BB0A5]" />
+                  Export JSON
+                </button>
+                <div className="my-1 border-t border-[#26362E]" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onDelete();
+                  }}
+                  className="w-full min-h-[44px] px-3 rounded-lg text-[13px] text-[#D97777] hover:bg-[#251717] flex items-center gap-2.5 text-left transition"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -14,11 +14,7 @@ const CodeEditorView = lazy(() =>
 
 type MobileEditorTab = 'timeline' | 'layers' | 'inspector' | 'code';
 
-interface EditorWorkspaceProps {
-  onOpenExportModal: () => void;
-}
-
-export function EditorWorkspace({ onOpenExportModal }: EditorWorkspaceProps) {
+export function EditorWorkspace() {
   const activeProject = useStudioStore((s) => s.projects.find((p) => p.projectId === s.activeProjectId) ?? null);
   const setActiveSection = useStudioStore((s) => s.setActiveSection);
   const [captionsOpen, setCaptionsOpen] = useState(false);
@@ -26,15 +22,15 @@ export function EditorWorkspace({ onOpenExportModal }: EditorWorkspaceProps) {
 
   if (!activeProject) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3 bg-[#0e1014]">
-        <h2 className="text-base font-semibold text-[#f1f5f9]">No Active Project Open</h2>
-        <p className="text-xs text-[#8b93a5] max-w-md">
-          Select an existing project, create a blank workspace, or start from a template to launch the video editor.
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4 bg-[#0E1512]">
+        <h2 className="text-base font-semibold text-[#EEF3EF]">No Active Project Open</h2>
+        <p className="text-[13px] text-[#9BB0A5] max-w-md">
+          Select an existing project, create a blank workspace, or launch a live demo to open the video editor.
         </p>
         <button
           type="button"
           onClick={() => setActiveSection('projects')}
-          className="px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold"
+          className="min-h-[44px] px-5 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] text-[13px] font-semibold transition active:scale-[0.98]"
         >
           Go to Projects
         </button>
@@ -43,17 +39,17 @@ export function EditorWorkspace({ onOpenExportModal }: EditorWorkspaceProps) {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#0e1014]">
-      <EditorTopBar onOpenExportModal={onOpenExportModal} />
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#0E1512]">
+      <EditorTopBar />
 
-      <div className="flex-1 min-h-0 grid grid-cols-1 grid-rows-[minmax(200px,42vh)_minmax(0,1fr)_44px] md:grid-cols-[286px_minmax(0,1fr)_296px] md:grid-rows-[minmax(0,1fr)_248px] overflow-hidden">
-        <div className="hidden md:flex min-h-0 overflow-hidden md:col-start-1 md:row-start-1">
+      <div className="flex-1 min-h-0 grid grid-cols-1 grid-rows-[minmax(280px,48vh)_minmax(0,1fr)_52px] md:grid-cols-[292px_minmax(0,1fr)_304px] md:grid-rows-[minmax(0,1fr)_248px] overflow-hidden">
+        <div className="hidden md:flex min-h-0 h-full overflow-hidden md:col-start-1 md:row-start-1">
           <EditorLeftSidebar onOpenCaptionsDrawer={() => setCaptionsOpen(true)} />
         </div>
-        <div className="min-w-0 min-h-0 overflow-hidden col-start-1 row-start-1 md:col-start-2">
+        <div className="min-w-0 min-h-0 h-full flex flex-col overflow-hidden col-start-1 row-start-1 md:col-start-2">
           <ViewportCanvas />
         </div>
-        <div className="hidden md:block min-h-0 overflow-hidden md:col-start-3 md:row-start-1">
+        <div className="hidden md:flex min-h-0 h-full overflow-hidden md:col-start-3 md:row-start-1">
           <InspectorPanel />
         </div>
         <div className="min-h-0 min-w-0 overflow-hidden col-start-1 row-start-2 md:col-span-3 md:row-start-2">
@@ -65,7 +61,7 @@ export function EditorWorkspace({ onOpenExportModal }: EditorWorkspaceProps) {
             {mobileTab === 'layers' && <EditorLeftSidebar mobile onOpenCaptionsDrawer={() => setCaptionsOpen(true)} />}
             {mobileTab === 'inspector' && <InspectorPanel mobile />}
             {mobileTab === 'code' && (
-              <Suspense fallback={<div className="p-4 text-xs text-[#8b93a5]">Loading code editor…</div>}>
+              <Suspense fallback={<div className="p-4 text-[13px] text-[#9BB0A5]">Loading code editor…</div>}>
                 <CodeEditorView />
               </Suspense>
             )}
@@ -74,7 +70,7 @@ export function EditorWorkspace({ onOpenExportModal }: EditorWorkspaceProps) {
         <nav
           aria-label="Mobile editor panels"
           role="tablist"
-          className="md:hidden col-start-1 row-start-3 flex items-center justify-around border-t border-[#252a36] bg-[#14171d] px-1"
+          className="md:hidden col-start-1 row-start-3 flex items-center justify-around border-t border-[#26362E] bg-[#16201B] px-2"
         >
           {([
             { id: 'timeline', label: 'Timeline', icon: List },
@@ -91,8 +87,8 @@ export function EditorWorkspace({ onOpenExportModal }: EditorWorkspaceProps) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setMobileTab(tab.id)}
-                className={`flex h-10 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${
-                  selected ? 'text-[#60a5fa]' : 'text-[#8b93a5]'
+                className={`min-h-[44px] min-w-0 flex-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[12px] font-medium transition active:scale-[0.98] ${
+                  selected ? 'text-[#8FBF9F]' : 'text-[#9BB0A5]'
                 }`}
               >
                 <Icon className="w-4 h-4" />

@@ -1,7 +1,4 @@
-import {
-  Search,
-  Upload,
-} from 'lucide-react';
+import { Search, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { analyzeAudioBlob } from '../../../shared/audio/audioEngine';
 import { dbGetAssetBlob } from '../../../shared/storage/indexedDb';
@@ -157,7 +154,7 @@ export function AssetLibraryView() {
         scaleY: 1,
         scaleZ: 1,
         opacity: 1,
-        color: '#cbd5e1',
+        color: '#EEF3EF',
         motionPreset: 'none',
         keyframes: [],
         modelKind: asset.extension === 'obj' ? 'imported_obj' : 'imported_glb',
@@ -226,29 +223,29 @@ export function AssetLibraryView() {
   });
 
   const categories: Array<{ id: 'all' | AssetCategory; label: string }> = [
-    { id: 'all', label: 'All Assets' },
+    { id: 'all', label: 'All' },
     { id: 'model3d', label: '3D Models' },
     { id: 'image', label: 'Images' },
     { id: 'video', label: 'Videos' },
     { id: 'audio', label: 'Audio' },
-    { id: 'graphic2d', label: '2D Graphics' },
+    { id: 'graphic2d', label: '2D' },
     { id: 'font', label: 'Fonts' },
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0e1014] p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#222732] pb-5">
+    <div className="flex-1 overflow-y-auto bg-[#0E1512] p-4 sm:p-6 lg:p-8">
+      <div className="max-w-5xl mx-auto space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#26362E] pb-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#f8fafc]">Asset Library</h1>
-            <p className="text-xs text-[#8b93a5] mt-1">
-              Local-first storage in IndexedDB. Assets remain strictly on your device and are never uploaded automatically.
+            <h1 className="text-xl sm:text-2xl font-bold text-[#EEF3EF]">Assets</h1>
+            <p className="text-[13px] sm:text-sm text-[#9BB0A5] mt-1">
+              Stored locally in IndexedDB — never uploaded externally.
             </p>
           </div>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold whitespace-nowrap self-start md:self-auto"
+            className="min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] text-[13px] font-semibold whitespace-nowrap self-start sm:self-auto transition active:scale-[0.98]"
           >
             <Upload className="w-4 h-4" /> Import Files
           </button>
@@ -265,7 +262,6 @@ export function AssetLibraryView() {
           />
         </div>
 
-        {/* Drag-and-Drop Zone */}
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -277,27 +273,26 @@ export function AssetLibraryView() {
             setDragging(false);
             if (e.dataTransfer.files) void processImportedFiles(e.dataTransfer.files);
           }}
-          className={`rounded-lg border border-dashed p-5 text-center transition-colors ${
-            dragging ? 'border-[#3b82f6] bg-[#162033]' : 'border-[#2c3446] bg-[#13171e]'
+          className={`rounded-xl border border-dashed p-5 text-center transition-colors ${
+            dragging ? 'border-[#8FBF9F] bg-[#1E2B24]' : 'border-[#26362E] bg-[#16201B]'
           }`}
         >
-          <p className="text-xs text-[#cbd5e1]">
-            Drag and drop <strong className="text-white">GLB, GLTF, OBJ, PNG, JPG, MP4, WebM, MP3, WAV, or AAC</strong> files here
+          <p className="text-[13px] text-[#9BB0A5]">
+            Drag and drop <strong className="text-[#EEF3EF]">GLB, GLTF, OBJ, PNG, JPG, MP4, WebM, MP3, WAV, or AAC</strong> files here
           </p>
         </div>
 
-        {/* Filters & Search */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 bg-[#14171d] p-1 rounded border border-[#242a37]">
+          <div className="flex flex-wrap items-center gap-1 bg-[#16201B] p-1 rounded-xl border border-[#26362E]">
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setCategoryFilter(cat.id)}
-                className={`px-2.5 py-1 rounded text-xs transition-colors whitespace-nowrap ${
+                className={`min-h-[38px] px-3 rounded-lg text-[13px] font-medium transition whitespace-nowrap ${
                   categoryFilter === cat.id
-                    ? 'bg-[#242d3f] text-white font-medium'
-                    : 'text-[#8b93a5] hover:text-white'
+                    ? 'bg-[#8FBF9F] text-[#0E1512]'
+                    : 'text-[#9BB0A5] hover:text-[#EEF3EF]'
                 }`}
               >
                 {cat.label}
@@ -306,29 +301,29 @@ export function AssetLibraryView() {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#64748b] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#9BB0A5] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search local assets..."
               aria-label="Search assets"
-              className="w-full bg-[#14171d] border border-[#252b38] rounded pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#3b82f6]"
+              className="w-full min-h-[44px] bg-[#16201B] border border-[#26362E] rounded-xl pl-9 pr-3 text-[13px] text-[#EEF3EF] placeholder:text-[#9BB0A5] focus:outline-none focus:border-[#8FBF9F]"
             />
           </div>
         </div>
 
         {playingAudioUrl && (
-          <div className="p-3 rounded bg-[#14171d] border border-[#252b38] flex items-center justify-between gap-3">
-            <audio src={playingAudioUrl} controls autoPlay className="h-8 flex-1" />
+          <div className="p-3 rounded-xl bg-[#16201B] border border-[#26362E] flex items-center justify-between gap-3">
+            <audio src={playingAudioUrl} controls autoPlay className="h-9 flex-1" />
             <button
               type="button"
               onClick={() => {
                 URL.revokeObjectURL(playingAudioUrl);
                 setPlayingAudioUrl(null);
               }}
-              className="text-xs text-[#8b93a5] hover:text-white"
+              className="min-h-[40px] px-3 rounded-xl bg-[#1E2B24] text-[13px] text-[#EEF3EF]"
             >
-              Close Player
+              Close
             </button>
           </div>
         )}

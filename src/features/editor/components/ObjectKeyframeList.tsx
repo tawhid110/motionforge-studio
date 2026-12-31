@@ -16,23 +16,23 @@ export function ObjectKeyframeList({
   if (keyframes.length === 0) return null;
 
   return (
-    <div className="space-y-1.5 pt-2 border-t border-[#222836]">
-      <h3 className="text-[11px] font-semibold text-[#fbbf24]">Keyframes ({keyframes.length})</h3>
+    <div className="space-y-2 pt-3 border-t border-[#26362E]">
+      <h3 className="text-[13px] font-semibold text-[#C4B68C]">Keyframes ({keyframes.length})</h3>
       {keyframes.map((keyframe) => (
         <div
           key={keyframe.id}
-          className="flex items-center justify-between text-[11px] bg-[#181c24] px-2 py-1 rounded border border-[#252b38]"
+          className="flex items-center justify-between text-[13px] bg-[#0E1512] px-3 py-2 rounded-xl border border-[#26362E]"
         >
-          <span className="font-mono text-[#e6e9f0]">
+          <span className="font-mono text-[#EEF3EF]">
             {keyframe.property} = {keyframe.value} @ {keyframe.time}s
           </span>
           <button
             type="button"
             onClick={() => removeKeyframe(sceneId, objectId, keyframe.id)}
             aria-label={`Delete keyframe ${keyframe.property}`}
-            className="text-[#8b93a5] hover:text-red-400"
+            className="p-1 text-[#9BB0A5] hover:text-[#D97777]"
           >
-            <Trash2 className="w-3 h-3" />
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
       ))}

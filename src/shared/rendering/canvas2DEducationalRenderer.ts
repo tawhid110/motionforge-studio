@@ -75,6 +75,7 @@ export class Canvas2DEducationalRenderer {
     scaleRef: number,
     originPx: number,
     originPy: number,
+    showPointer = true,
   ): void {
     const intro = interpolateRange(clipTime, [0, 0.6], [0, 1], 'ease_out');
 
@@ -116,7 +117,9 @@ export class Canvas2DEducationalRenderer {
       }
 
       case 'anatomical_label': {
-        if (typeof obj.targetX === 'number' && typeof obj.targetY === 'number') {
+        const cardW = Math.min(canvasW * 0.86, 300 * scaleRef);
+        const cardH = 92 * scaleRef;
+        if (showPointer && typeof obj.targetX === 'number' && typeof obj.targetY === 'number') {
           this.drawAnimatedPointer(
             ctx,
             obj.color,
@@ -126,14 +129,12 @@ export class Canvas2DEducationalRenderer {
             originPy,
             canvasW,
             canvasH,
-            300 * scaleRef,
-            92 * scaleRef,
+            cardW,
+            cardH,
             clipTime,
             scaleRef,
           );
         }
-        const cardW = 300 * scaleRef;
-        const cardH = 92 * scaleRef;
         roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 8 * scaleRef);
         ctx.fillStyle = 'rgba(13, 17, 25, 0.9)';
         ctx.fill();
@@ -144,12 +145,12 @@ export class Canvas2DEducationalRenderer {
         ctx.textAlign = 'center';
         ctx.fillStyle = obj.color;
         ctx.font = `700 ${Math.max(11, 24 * scaleRef)}px "JetBrains Mono", monospace`;
-        ctx.fillText(obj.title, 0, -14 * scaleRef);
+        ctx.fillText(obj.title, 0, -14 * scaleRef, cardW - 24 * scaleRef);
 
         if (obj.subtitle) {
           ctx.fillStyle = '#e2e8f0';
           ctx.font = `500 ${Math.max(10, 20 * scaleRef)}px "DM Sans", sans-serif`;
-          ctx.fillText(obj.subtitle, 0, 18 * scaleRef);
+          ctx.fillText(obj.subtitle, 0, 18 * scaleRef, cardW - 24 * scaleRef);
         }
         break;
       }
@@ -191,9 +192,10 @@ export class Canvas2DEducationalRenderer {
 
       case 'callout_bubble':
       case 'label': {
-        const w = 620 * scaleRef;
+        const w = Math.min(canvasW * 0.88, 620 * scaleRef);
         const h = 128 * scaleRef;
         if (
+          showPointer &&
           obj.educationalKind === 'callout_bubble' &&
           typeof obj.targetX === 'number' &&
           typeof obj.targetY === 'number'
@@ -223,12 +225,12 @@ export class Canvas2DEducationalRenderer {
         ctx.textAlign = 'center';
         ctx.fillStyle = '#f8fafc';
         ctx.font = `700 ${Math.max(13, 28 * scaleRef)}px "Plus Jakarta Sans", sans-serif`;
-        ctx.fillText(obj.title, 0, -18 * scaleRef);
+        ctx.fillText(obj.title, 0, -18 * scaleRef, w - 36 * scaleRef);
 
         if (obj.subtitle) {
           ctx.fillStyle = '#cbd5e1';
           ctx.font = `400 ${Math.max(11, 22 * scaleRef)}px "DM Sans", sans-serif`;
-          ctx.fillText(obj.subtitle, 0, 20 * scaleRef);
+          ctx.fillText(obj.subtitle, 0, 20 * scaleRef, w - 36 * scaleRef);
         }
         break;
       }

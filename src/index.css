@@ -3,15 +3,17 @@
 
 @layer base {
   :root {
-    --studio-bg: #0e1014;
-    --studio-panel: #14171d;
-    --studio-surface: #1b1f27;
-    --studio-elevated: #222732;
-    --studio-border: #282e3b;
-    --studio-text: #e6e9f0;
-    --studio-muted: #8b93a5;
-    --studio-accent: #3b82f6;
-    --studio-amber: #d97706;
+    --studio-bg: #0e1512;
+    --studio-panel: #16201b;
+    --studio-surface: #16201b;
+    --studio-elevated: #1e2b24;
+    --studio-border: #26362e;
+    --studio-text: #eef3ef;
+    --studio-muted: #9bb0a5;
+    --studio-accent: #8fbf9f;
+    --studio-accent-hover: #9fcbae;
+    --studio-accent-ink: #0e1512;
+    --studio-danger: #d97777;
   }
 
   html,
@@ -24,6 +26,7 @@
     font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
     background-color: var(--studio-bg);
     color: var(--studio-text);
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
@@ -46,23 +49,32 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Restrained studio scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Calm Forest & Sage scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #111419;
+  background: #0e1512;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b3140;
+  background: #26362e;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d465a;
+  background: #364b40;
 }
 
 @media (prefers-reduced-motion: reduce) {

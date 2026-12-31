@@ -128,7 +128,7 @@ export function CommandPalette({ open, onClose, onOpenExportModal }: CommandPale
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-black/65 flex items-start justify-center p-4 pt-[12vh]"
+      className="fixed inset-0 z-[70] bg-black/70 flex items-start justify-center p-4 pt-[12vh]"
       onClick={onClose}
     >
       <section
@@ -136,14 +136,14 @@ export function CommandPalette({ open, onClose, onOpenExportModal }: CommandPale
         aria-modal="true"
         aria-labelledby="command-palette-title"
         data-testid="command-palette"
-        className="w-full max-w-xl rounded-xl bg-[#141923] border border-[#30394b] shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-xl bg-[#16201B] border border-[#26362E] shadow-2xl overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="command-palette-title" className="sr-only">
           Command Palette
         </h2>
-        <div className="flex items-center gap-3 px-4 border-b border-[#252d3b]">
-          <Search className="w-4 h-4 text-[#7c8ba5] shrink-0" />
+        <div className="flex items-center gap-3 px-4 border-b border-[#26362E]">
+          <Search className="w-4 h-4 text-[#8FBF9F] shrink-0" />
           <input
             ref={inputRef}
             value={query}
@@ -165,16 +165,16 @@ export function CommandPalette({ open, onClose, onOpenExportModal }: CommandPale
             }}
             aria-label="Search commands"
             placeholder="Search actions…"
-            className="w-full bg-transparent py-4 text-sm text-[#f1f5f9] placeholder:text-[#667085] focus:outline-none"
+            className="w-full min-h-[48px] bg-transparent py-3 text-sm text-[#EEF3EF] placeholder:text-[#9BB0A5] focus:outline-none"
           />
-          <kbd className="px-1.5 py-0.5 rounded border border-[#30394b] bg-[#0e1118] text-[10px] font-mono text-[#7c8599] shrink-0">
+          <kbd className="px-2 py-1 rounded-lg border border-[#26362E] bg-[#0E1512] text-[12px] font-mono text-[#9BB0A5] shrink-0">
             ESC
           </kbd>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto p-2" role="listbox" aria-label="Available commands">
+        <div className="max-h-[55vh] overflow-y-auto p-2 space-y-1" role="listbox" aria-label="Available commands">
           {filteredCommands.length === 0 ? (
-            <p className="px-3 py-6 text-center text-xs text-[#8b93a5]">No matching commands.</p>
+            <p className="px-3 py-6 text-center text-[13px] text-[#9BB0A5]">No matching commands.</p>
           ) : (
             filteredCommands.map((command, index) => {
               const Icon = command.icon;
@@ -187,22 +187,24 @@ export function CommandPalette({ open, onClose, onOpenExportModal }: CommandPale
                   disabled={command.disabled}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => runCommand(command)}
-                  className={`w-full px-3 py-2.5 rounded-lg flex items-center gap-3 text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                    index === activeIndex ? 'bg-[#202b3d] text-white' : 'text-[#cbd5e1] hover:bg-[#1b2230]'
+                  className={`w-full min-h-[48px] px-3 py-2.5 rounded-xl flex items-center gap-3 text-left transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed ${
+                    index === activeIndex
+                      ? 'bg-[#1E2B24] text-[#EEF3EF] border border-[#8FBF9F]/40'
+                      : 'text-[#EEF3EF] hover:bg-[#1E2B24] border border-transparent'
                   }`}
                 >
-                  <Icon className="w-4 h-4 text-[#60a5fa] shrink-0" />
+                  <Icon className="w-4 h-4 text-[#8FBF9F] shrink-0" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold">{command.label}</span>
-                    <span className="block text-[11px] text-[#8b93a5]">{command.description}</span>
+                    <span className="block text-[13px] font-semibold">{command.label}</span>
+                    <span className="block text-[13px] text-[#9BB0A5]">{command.description}</span>
                   </span>
-                  <span className="text-[10px] font-mono text-[#667085]">↵</span>
+                  <span className="text-[13px] font-mono text-[#9BB0A5]">↵</span>
                 </button>
               );
             })
           )}
         </div>
-        <div className="px-4 py-2 border-t border-[#252d3b] text-[10px] text-[#7c8599]">
+        <div className="px-4 py-2.5 border-t border-[#26362E] bg-[#0E1512] text-[13px] text-[#9BB0A5]">
           Use ↑ ↓ to select · Enter to run · Ctrl/Cmd+K to toggle
         </div>
       </section>

@@ -1,10 +1,4 @@
-import {
-  Pause,
-  Play,
-  RotateCcw,
-  SkipBack,
-  SkipForward,
-} from 'lucide-react';
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { formatTimecode } from '../../../shared/animation/interpolation';
 import { sharedAudioPlayback } from '../../../shared/audio/audioEngine';
@@ -25,7 +19,14 @@ export function ViewportCanvas() {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const compositorRef = useRef<ProjectCompositor | null>(null);
-  const orbitDragRef = useRef<{ active: boolean; startX: number; startY: number; yaw: number; pitch: number; zoom: number }>({
+  const orbitDragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    yaw: number;
+    pitch: number;
+    zoom: number;
+  }>({
     active: false,
     startX: 0,
     startY: 0,
@@ -45,7 +46,6 @@ export function ViewportCanvas() {
     };
   }, []);
 
-  // Playback loop (respects software WebGL pacing so CPU never saturates)
   useEffect(() => {
     if (!isPlaying || !project) {
       sharedAudioPlayback.stop();
@@ -103,7 +103,6 @@ export function ViewportCanvas() {
     };
   }, [isPlaying, previewMode, project?.projectId]);
 
-  // Deterministic frame rendering on demand whenever project, time, or selection changes
   useEffect(() => {
     const canvas = canvasRef.current;
     const comp = compositorRef.current;
@@ -199,15 +198,17 @@ export function ViewportCanvas() {
   };
 
   return (
-    <section className="flex-1 bg-[#0b0d11] flex flex-col min-w-0 min-h-0 overflow-hidden">
+    <section className="h-full w-full flex-1 bg-[#0E1512] flex flex-col min-w-0 min-h-0 overflow-hidden">
       {/* Compact Viewport Header */}
-      <div className="h-9 px-3 border-b border-[#202531] bg-[#11141a] flex items-center justify-between text-xs shrink-0">
-        <div className="flex items-center gap-2 text-[#9aa3b5] truncate">
-          <span className="font-medium text-[#e6e9f0] truncate">{currentScene?.name ?? 'Viewport'}</span>
-          <span aria-hidden="true">·</span>
-          <span className="font-mono">{project.width}×{project.height}</span>
-          <span aria-hidden="true">·</span>
-          <span>{has3D ? '3D + 2D Hybrid (Drag to orbit)' : '2D Motion Canvas'}</span>
+      <div className="min-h-[40px] px-3 border-b border-[#26362E] bg-[#16201B] flex items-center justify-between gap-2 text-[13px] shrink-0">
+        <div className="flex items-center gap-2 text-[#9BB0A5] truncate">
+          <span className="font-semibold text-[#EEF3EF] truncate">{currentScene?.name ?? 'Viewport'}</span>
+          <span className="hidden sm:inline" aria-hidden="true">
+            ·
+          </span>
+          <span className="hidden sm:inline font-mono">
+            {project.width}×{project.height}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -216,21 +217,21 @@ export function ViewportCanvas() {
               type="button"
               onClick={resetOrbit}
               title="Reset 3D camera orbit"
-              className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] text-[#9aa3b5] hover:text-white hover:bg-[#1e232e] transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[13px] text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24] transition"
             >
-              <RotateCcw className="w-3 h-3" />
-              Reset View
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Reset</span>
             </button>
           )}
-          <div className="flex items-center bg-[#181c25] rounded p-0.5 border border-[#252b38]">
+          <div className="flex items-center bg-[#0E1512] rounded-xl p-0.5 border border-[#26362E]">
             <button
               type="button"
               onClick={() => setPreviewMode('full')}
-              className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                previewMode === 'full' ? 'bg-[#2a3346] text-white font-medium' : 'text-[#8b93a5] hover:text-white'
+              className={`px-2.5 py-1 rounded-lg text-[13px] font-medium transition ${
+                previewMode === 'full' ? 'bg-[#8FBF9F] text-[#0E1512]' : 'text-[#9BB0A5] hover:text-[#EEF3EF]'
               }`}
             >
-              Full Video
+              Full
             </button>
             <button
               type="button"
@@ -238,45 +239,37 @@ export function ViewportCanvas() {
                 setPreviewMode('scene');
                 setCurrentTime(0);
               }}
-              className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                previewMode === 'scene' ? 'bg-[#2a3346] text-white font-medium' : 'text-[#8b93a5] hover:text-white'
+              className={`px-2.5 py-1 rounded-lg text-[13px] font-medium transition ${
+                previewMode === 'scene' ? 'bg-[#8FBF9F] text-[#0E1512]' : 'text-[#9BB0A5] hover:text-[#EEF3EF]'
               }`}
             >
-              Active Scene
+              Scene
             </button>
           </div>
         </div>
       </div>
 
       {/* Centered Aspect-Preserving Canvas Stage */}
-      <div className="flex-1 min-h-0 flex items-center justify-center p-4 overflow-hidden">
-        <div
-          className="relative flex items-center justify-center max-w-full max-h-full"
-          style={{
-            aspectRatio: `${project.width} / ${project.height}`,
-            height: project.height >= project.width ? '100%' : 'auto',
-            width: project.width > project.height ? '100%' : 'auto',
-          }}
-        >
-          <canvas
-            ref={canvasRef}
-            data-testid="viewport-canvas"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onWheel={handleWheel}
-            className={`max-w-full max-h-full w-full h-full object-contain rounded border border-[#272e3d] bg-[#090b10] shadow-lg ${
-              has3D ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
-            }`}
-          />
-        </div>
+      <div className="flex-1 min-h-0 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          data-testid="viewport-canvas"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onWheel={handleWheel}
+          style={{ aspectRatio: `${project.width} / ${project.height}` }}
+          className={`max-w-full max-h-full w-auto h-auto object-contain rounded-xl border border-[#26362E] bg-[#090D0B] shadow-lg ${
+            has3D ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
+          }`}
+        />
       </div>
 
       {/* Transport Bar */}
-      <div className="h-10 px-4 border-t border-[#202531] bg-[#11141a] flex items-center justify-between gap-4 shrink-0">
-        <div className="font-mono text-xs text-[#e6e9f0] tabular-nums w-36">
+      <div className="min-h-[48px] px-3 sm:px-4 border-t border-[#26362E] bg-[#16201B] flex items-center justify-between gap-2 shrink-0">
+        <div className="font-mono text-[13px] text-[#EEF3EF] tabular-nums">
           {formatTimecode(currentTime, project.fps)}{' '}
-          <span className="text-[#64748b]">/ {formatTimecode(totalDuration, project.fps)}</span>
+          <span className="hidden sm:inline text-[#9BB0A5]">/ {formatTimecode(totalDuration, project.fps)}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -284,7 +277,7 @@ export function ViewportCanvas() {
             type="button"
             onClick={() => setCurrentTime(0)}
             aria-label="Jump to start"
-            className="p-1.5 rounded text-[#9aa3b5] hover:text-white hover:bg-[#1e2430] transition-colors"
+            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24] transition active:scale-[0.98]"
           >
             <SkipBack className="w-4 h-4" />
           </button>
@@ -292,22 +285,22 @@ export function ViewportCanvas() {
             type="button"
             onClick={() => setIsPlaying(!isPlaying)}
             aria-label={isPlaying ? 'Pause playback' : 'Play preview'}
-            className="px-3 py-1.5 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white flex items-center gap-1.5 text-xs font-semibold transition-colors"
+            className="min-h-[40px] px-4 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] flex items-center gap-1.5 text-[13px] font-semibold transition active:scale-[0.98]"
           >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
           <button
             type="button"
             onClick={() => setCurrentTime(totalDuration)}
             aria-label="Jump to end"
-            className="p-1.5 rounded text-[#9aa3b5] hover:text-white hover:bg-[#1e2430] transition-colors"
+            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24] transition active:scale-[0.98]"
           >
             <SkipForward className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="w-36 text-right text-[11px] text-[#8b93a5] font-mono tabular-nums">
+        <div className="hidden sm:block text-right text-[13px] text-[#9BB0A5] font-mono tabular-nums min-w-[88px]">
           Frame {Math.round(currentTime * project.fps)}
         </div>
       </div>

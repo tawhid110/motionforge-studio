@@ -9,8 +9,8 @@ type ShareTransformStream = {
 async function transformBytes(bytes: Uint8Array, stream: ShareTransformStream): Promise<Uint8Array> {
   const output = new Response(stream.readable).arrayBuffer();
   const writer = stream.writable.getWriter();
-  const input = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(input).set(bytes);
+  const input = new Uint8Array(bytes.byteLength);
+  input.set(bytes);
   await writer.write(input);
   await writer.close();
   return new Uint8Array(await output);

@@ -1,16 +1,10 @@
-import {
-  Code2,
-  Film,
-  FolderUp,
-  LayoutTemplate,
-  Play,
-  Plus,
-} from 'lucide-react';
+import { Code2, Film, FolderUp, LayoutTemplate, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { DemoPreviewThumb } from '../../../shared/components/DemoPreviewThumb';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type { Project, StylePresetId } from '../../../shared/types/project';
-import { decodeProjectShare, encodeProjectShare } from '../shareProject';
 import { INSTANT_SHOWCASE_TEMPLATES } from '../../templates/showcaseTemplates';
+import { decodeProjectShare, encodeProjectShare } from '../shareProject';
 import { CreateProjectModal } from './CreateProjectModal';
 import { ProjectCard } from './ProjectCard';
 
@@ -137,63 +131,54 @@ export function ProjectsView() {
     e.target.value = '';
   };
 
-  const formatDate = (iso: string) => {
-    try {
-      return new Intl.DateTimeFormat(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(iso));
-    } catch {
-      return iso;
-    }
-  };
-
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0e1014] p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Onboarding Header & Quick Actions */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#222732] pb-6">
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#f8fafc]">Projects</h1>
-            <p className="text-sm text-[#8b93a5] max-w-xl">
-              Local-first hybrid 2D motion graphics and Three.js 3D video studio. Build manually, script with Pseudocode/JS, or import JSON—fully offline with zero API keys required.
+    <div className="flex-1 overflow-y-auto bg-[#0E1512] p-4 sm:p-6 lg:p-8">
+      <div className="max-w-5xl mx-auto space-y-6">
+        {/* Intro & Primary Actions */}
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#EEF3EF]">Projects</h1>
+            <p className="text-[13px] sm:text-sm text-[#9BB0A5]">
+              Offline 2D &amp; 3D video studio — edit, code &amp; export MP4.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+
+          <div className="space-y-3">
             <button
               type="button"
               onClick={() => setCreateModalOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+              className="w-full min-h-[48px] px-4 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] text-sm font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
               New Project
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveSection('code_editor')}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#1a1f29] hover:bg-[#232a38] border border-[#2a3140] text-xs font-medium text-[#e6e9f0] transition-colors whitespace-nowrap"
-            >
-              <Code2 className="w-3.5 h-3.5" />
-              Code / Pseudocode
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSection('templates')}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#1a1f29] hover:bg-[#232a38] border border-[#2a3140] text-xs font-medium text-[#e6e9f0] transition-colors whitespace-nowrap"
-            >
-              <LayoutTemplate className="w-3.5 h-3.5" />
-              Start from Template
-            </button>
-            <button
-              type="button"
-              onClick={() => importInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#1a1f29] hover:bg-[#232a38] border border-[#2a3140] text-xs font-medium text-[#e6e9f0] transition-colors whitespace-nowrap"
-            >
-              <FolderUp className="w-3.5 h-3.5" />
-              Import Backup
-            </button>
+
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveSection('templates')}
+                className="min-h-[44px] px-3 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] font-medium text-[#EEF3EF] flex items-center justify-center gap-2 transition active:scale-[0.98]"
+              >
+                <LayoutTemplate className="w-4 h-4 text-[#8FBF9F] shrink-0" />
+                <span>Template</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSection('code_editor')}
+                className="min-h-[44px] px-3 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] font-medium text-[#EEF3EF] flex items-center justify-center gap-2 transition active:scale-[0.98]"
+              >
+                <Code2 className="w-4 h-4 text-[#8FBF9F] shrink-0" />
+                <span>Code</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className="min-h-[44px] px-3 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] font-medium text-[#EEF3EF] flex items-center justify-center gap-2 transition active:scale-[0.98]"
+              >
+                <FolderUp className="w-4 h-4 text-[#8FBF9F] shrink-0" />
+                <span>Import</span>
+              </button>
+            </div>
             <input
               ref={importInputRef}
               type="file"
@@ -202,100 +187,86 @@ export function ProjectsView() {
               className="hidden"
             />
           </div>
-        </div>
+        </section>
 
-        {/* Try Live Demo Quick-Launch Bar */}
-        <section
-          data-testid="live-demo-bar"
-          className="rounded-lg bg-[#131822] border border-[#253045] p-4 space-y-3"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#38bdf8]">
-                Try Live Demo — 1-Click 3D + 2D Starters
-              </h2>
-              <p className="text-xs text-[#94a3b8] mt-0.5">
-                Open and immediately play a 6–8 second procedural Three.js + kinetic typography production right in the browser.
-              </p>
-            </div>
-            <span className="text-[11px] font-mono text-[#7c8599] whitespace-nowrap">
-              Zero setup · 100% offline
-            </span>
+        {/* Try Live Demos: 2-column mobile, 4-column desktop */}
+        <section data-testid="live-demo-bar" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#EEF3EF]">Try Live Demos</h2>
+            <span className="text-[13px] text-[#9BB0A5]">Tap a card to play</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {INSTANT_SHOWCASE_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.id}
                 type="button"
                 onClick={() => void handleLaunchLiveDemo(tpl.id)}
-                className="text-left rounded bg-[#171d2a] hover:bg-[#1e2739] border border-[#283247] hover:border-[#3b82f6] p-3 transition-colors group flex items-center justify-between gap-3"
+                className="group text-left rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#26362E] hover:border-[#8FBF9F]/60 p-3 space-y-2.5 transition active:scale-[0.98]"
               >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: tpl.accentColor }}
-                    />
-                    <span className="text-xs font-semibold text-[#f8fafc] truncate">
-                      {tpl.shortTitle}
-                    </span>
+                <DemoPreviewThumb templateId={tpl.id} ratioLabel={tpl.ratioLabel} />
+                <div className="px-0.5">
+                  <div className="text-[13px] sm:text-sm font-semibold text-[#EEF3EF] truncate">
+                    {tpl.shortTitle}
                   </div>
-                  <p className="text-[11px] text-[#8b93a5] line-clamp-1">{tpl.tagline}</p>
                 </div>
-                <span className="flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#222c40] group-hover:bg-[#3b82f6] text-[11px] font-semibold text-white shrink-0 transition-colors">
-                  <Play className="w-3 h-3" />
-                  Play
-                </span>
               </button>
             ))}
           </div>
         </section>
 
-        {/* Projects Grid */}
-        {projects.length === 0 ? (
-          <div className="border border-[#252b38] rounded-lg bg-[#14171d] p-12 text-center space-y-3">
-            <Film className="w-8 h-8 text-[#64748b] mx-auto" />
-            <h2 className="text-base font-semibold text-[#f1f5f9]">No projects yet</h2>
-            <p className="text-xs text-[#8b93a5] max-w-md mx-auto">
-              Create your first production workspace, import an existing JSON backup, or open one of the demonstration templates.
-            </p>
-            <button
-              type="button"
-              onClick={() => setCreateModalOpen(true)}
-              className="px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold"
-            >
-              Create First Project
-            </button>
+        {/* Saved Projects */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#EEF3EF]">Saved Projects</h2>
+            <span className="text-[13px] text-[#9BB0A5] tabular-nums">{projects.length}</span>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {projects.map((proj) => (
-              <ProjectCard
-                key={proj.projectId}
-                project={proj}
-                isRenaming={renamingId === proj.projectId}
-                renameDraft={renameDraft}
-                formattedUpdatedAt={formatDate(proj.updatedAt)}
-                onRenameDraftChange={setRenameDraft}
-                onOpen={() => openProject(proj.projectId)}
-                onShare={() => void handleShareProject(proj)}
-                onBeginRename={() => {
-                  setRenamingId(proj.projectId);
-                  setRenameDraft(proj.name);
-                }}
-                onCommitRename={() => {
-                  if (renameDraft.trim()) void renameProject(proj.projectId, renameDraft.trim());
-                  setRenamingId(null);
-                }}
-                onCancelRename={() => setRenamingId(null)}
-                onDuplicate={() => void duplicateProject(proj.projectId)}
-                onExport={() => handleExportBackup(proj)}
-                onDelete={() => setConfirmDeleteProject(proj)}
-              />
-            ))}
-          </div>
-        )}
+
+          {projects.length === 0 ? (
+            <div className="rounded-xl bg-[#16201B] border border-[#26362E] p-8 text-center space-y-4">
+              <Film className="w-8 h-8 text-[#8FBF9F] mx-auto" />
+              <div className="space-y-1">
+                <h3 className="text-base font-semibold text-[#EEF3EF]">No saved projects yet</h3>
+                <p className="text-[13px] text-[#9BB0A5] max-w-sm mx-auto">
+                  Start a blank project, pick a live demo above, or import a backup file.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateModalOpen(true)}
+                className="min-h-[44px] px-5 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] text-[13px] font-semibold transition active:scale-[0.98]"
+              >
+                Create First Project
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {projects.map((proj) => (
+                <ProjectCard
+                  key={proj.projectId}
+                  project={proj}
+                  isRenaming={renamingId === proj.projectId}
+                  renameDraft={renameDraft}
+                  onRenameDraftChange={setRenameDraft}
+                  onOpen={() => openProject(proj.projectId)}
+                  onShare={() => void handleShareProject(proj)}
+                  onBeginRename={() => {
+                    setRenamingId(proj.projectId);
+                    setRenameDraft(proj.name);
+                  }}
+                  onCommitRename={() => {
+                    if (renameDraft.trim()) void renameProject(proj.projectId, renameDraft.trim());
+                    setRenamingId(null);
+                  }}
+                  onCancelRename={() => setRenamingId(null)}
+                  onDuplicate={() => void duplicateProject(proj.projectId)}
+                  onExport={() => handleExportBackup(proj)}
+                  onDelete={() => setConfirmDeleteProject(proj)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Create New Project Modal */}
@@ -316,17 +287,17 @@ export function ProjectsView() {
 
       {/* Confirm Delete Modal */}
       {confirmDeleteProject && (
-        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-lg bg-[#14171d] border border-[#2a3140] p-5 space-y-4">
-            <h2 className="text-base font-semibold text-[#f8fafc]">Delete Project?</h2>
-            <p className="text-xs text-[#9aa3b5]">
-              Are you sure you want to permanently delete &ldquo;{confirmDeleteProject.name}&rdquo;? This cannot be undone unless you exported a JSON backup.
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-xl bg-[#16201B] border border-[#26362E] p-5 space-y-4">
+            <h2 className="text-base font-semibold text-[#EEF3EF]">Delete Project?</h2>
+            <p className="text-[13px] text-[#9BB0A5] leading-relaxed">
+              Permanently delete &ldquo;{confirmDeleteProject.name}&rdquo;? This cannot be undone unless you exported a JSON backup.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setConfirmDeleteProject(null)}
-                className="px-3.5 py-1.5 rounded bg-[#1d222d] text-xs text-[#cbd5e1]"
+                className="min-h-[44px] px-4 rounded-xl bg-[#1E2B24] hover:bg-[#26362E] text-[13px] font-medium text-[#EEF3EF] transition active:scale-[0.98]"
               >
                 Cancel
               </button>
@@ -337,9 +308,9 @@ export function ProjectsView() {
                   setConfirmDeleteProject(null);
                   void deleteProject(id);
                 }}
-                className="px-3.5 py-1.5 rounded bg-red-600 hover:bg-red-500 text-xs font-semibold text-white"
+                className="min-h-[44px] px-4 rounded-xl bg-[#D97777] hover:bg-[#E28888] text-[13px] font-semibold text-[#0E1512] transition active:scale-[0.98]"
               >
-                Delete Permanently
+                Delete
               </button>
             </div>
           </div>

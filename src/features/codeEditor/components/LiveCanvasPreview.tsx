@@ -16,12 +16,10 @@ export function LiveCanvasPreview({ project }: LiveCanvasPreviewProps) {
   const [timeSec, setTimeSec] = useState(0.8);
   const [playing, setPlaying] = useState(false);
 
-  // Clamp preview time if project duration shrinks while editing pseudocode
   useEffect(() => {
     setTimeSec((prev) => Math.min(prev, Math.max(0, project.duration - 0.05)));
   }, [project.duration]);
 
-  // Mount & dispose isolated compositor
   useEffect(() => {
     const comp = new ProjectCompositor();
     compositorRef.current = comp;
@@ -31,7 +29,6 @@ export function LiveCanvasPreview({ project }: LiveCanvasPreviewProps) {
     };
   }, []);
 
-  // Playback loop (only active when user clicks Play)
   useEffect(() => {
     if (!playing) return;
     let rafId = 0;
@@ -51,7 +48,6 @@ export function LiveCanvasPreview({ project }: LiveCanvasPreviewProps) {
     return () => cancelAnimationFrame(rafId);
   }, [playing, project.duration]);
 
-  // Render current frame deterministically whenever project or time changes
   useEffect(() => {
     const canvas = canvasRef.current;
     const comp = compositorRef.current;
@@ -104,35 +100,33 @@ export function LiveCanvasPreview({ project }: LiveCanvasPreviewProps) {
   return (
     <div
       data-testid="code-live-preview"
-      className="rounded-lg bg-[#14171d] border border-[#252b38] overflow-hidden"
+      className="rounded-xl bg-[#16201B] border border-[#26362E] overflow-hidden"
     >
-      <div className="px-3.5 py-2 border-b border-[#222732] flex items-center justify-between text-xs">
-        <span className="font-semibold text-[#e6e9f0]">Live 2D / 3D Canvas Preview</span>
-        <span className="font-mono text-[11px] text-[#8b93a5] tabular-nums">
+      <div className="px-4 py-2.5 border-b border-[#26362E] flex items-center justify-between text-[13px]">
+        <span className="font-semibold text-[#EEF3EF]">Live Preview</span>
+        <span className="font-mono text-[13px] text-[#9BB0A5] tabular-nums">
           {formatTimecode(timeSec, project.fps)} / {formatTimecode(project.duration, project.fps)}
         </span>
       </div>
 
-      {/* Aspect-preserving Stage */}
-      <div className="bg-[#090b0f] p-3 flex items-center justify-center min-h-[220px] max-h-[300px]">
+      <div className="bg-[#090D0B] p-3 flex items-center justify-center min-h-[220px] max-h-[300px]">
         <canvas
           ref={canvasRef}
           data-testid="code-live-preview-canvas"
-          className="max-h-[270px] max-w-full rounded border border-[#252d3d] shadow-md object-contain"
+          className="max-h-[270px] max-w-full rounded-xl border border-[#26362E] shadow-md object-contain"
           style={{ aspectRatio: `${project.width} / ${project.height}` }}
         />
       </div>
 
-      {/* Compact Transport & Scene Jump Strip */}
-      <div className="px-3.5 py-2.5 border-t border-[#222732] bg-[#11141b] space-y-2">
+      <div className="px-4 py-3 border-t border-[#26362E] bg-[#0E1512] space-y-2.5">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pause live preview' : 'Play live preview'}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[11px] font-semibold shrink-0"
+            className="min-h-[40px] flex items-center gap-1.5 px-3.5 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] text-[13px] font-semibold shrink-0 transition active:scale-[0.98]"
           >
-            {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
             <span>{playing ? 'Pause' : 'Play'}</span>
           </button>
           <button
@@ -142,9 +136,9 @@ export function LiveCanvasPreview({ project }: LiveCanvasPreviewProps) {
               setTimeSec(0);
             }}
             aria-label="Reset live preview to start"
-            className="p-1.5 rounded bg-[#1a202c] hover:bg-[#252e40] text-[#94a3b8] hover:text-white shrink-0"
+            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center bg-[#16201B] hover:bg-[#1E2B24] border border-[#26362E] text-[#9BB0A5] hover:text-[#EEF3EF] shrink-0"
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="w-4 h-4" />
           </button>
           <input
             type="range"
@@ -157,7 +151,7 @@ export function LiveCanvasPreview({ project }: LiveCanvasPreviewProps) {
               setTimeSec(Number(e.target.value));
             }}
             aria-label="Scrub live preview timeline"
-            className="flex-1 accent-[#3b82f6]"
+            className="flex-1 accent-[#8FBF9F]"
           />
         </div>
 
@@ -168,7 +162,7 @@ export function LiveCanvasPreview({ project }: LiveCanvasPreviewProps) {
                 key={sc.id + idx}
                 type="button"
                 onClick={() => jumpToScene(idx)}
-                className="px-2 py-0.5 rounded bg-[#1a202c] hover:bg-[#252e40] border border-[#2a3244] text-[10px] font-mono text-[#cbd5e1] transition-colors"
+                className="px-2.5 py-1 rounded-lg bg-[#16201B] hover:bg-[#1E2B24] border border-[#26362E] text-[12px] font-mono text-[#EEF3EF] transition"
               >
                 {idx + 1}. {sc.name}
               </button>

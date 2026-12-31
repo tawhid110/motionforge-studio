@@ -2,6 +2,11 @@ import { evaluateObjectAtTime } from '../animation/interpolation';
 import { dbGetAssetBlob } from '../storage/indexedDb';
 import { Canvas2DEducationalRenderer } from './canvas2DEducationalRenderer';
 import { Canvas2DObjectRenderer } from './canvas2DObjectRenderer';
+import {
+  computeCaptionBoxLayout,
+  computeEducationalCardPosition,
+  shouldDrawCalloutPointer,
+} from './portraitLayout';
 import type {
   CaptionCue,
   CaptionStyle,
@@ -92,6 +97,37 @@ export class Canvas2DRenderer {
     }
   }
 
+  computeCaptionSafeBottomY(
+    ctx: CanvasRenderingContext2D,
+    cues: CaptionCue[],
+    style: CaptionStyle,
+    globalTimeSec: number,
+    w: number,
+    h: number,
+  ): number | undefined {
+    ctx.save();
+    this.resetCanvasSpacing(ctx);
+    const layout = computeCaptionBoxLayout(cues, style, globalTimeSec, w, h, (candidate, fontSize) => {
+      ctx.font = `600 ${fontSize}px "${style.fontFamily}", sans-serif`;
+      return ctx.measureText(candidate).width;
+    });
+    ctx.restore();
+    return layout?.safeBottomY;
+  }
+
+  private resetCanvasSpacing(ctx: CanvasRenderingContext2D): void {
+    const spacedCtx = ctx as CanvasRenderingContext2D & {
+      letterSpacing?: string;
+      wordSpacing?: string;
+    };
+    if ('letterSpacing' in spacedCtx) {
+      spacedCtx.letterSpacing = '0px';
+    }
+    if ('wordSpacing' in spacedCtx) {
+      spacedCtx.wordSpacing = '0px';
+    }
+  }
+
   renderSceneObjects(
     ctx: CanvasRenderingContext2D,
     scene: Scene,
@@ -101,6 +137,7 @@ export class Canvas2DRenderer {
     hiddenTrackIds: Set<string>,
     selectedObjectId?: string | null,
     showSelectionBox = false,
+    captionSafeBottomY?: number,
   ): void {
     const scaleRef = Math.min(w, h) / 1080;
 
@@ -111,10 +148,27 @@ export class Canvas2DRenderer {
 
       const tf = evaluateObjectAtTime(obj, localTimeSec);
       const clipTime = Math.max(0, localTimeSec - obj.start);
-      const px = (tf.x / 100) * w;
-      const py = (tf.y / 100) * h;
+      let px = (tf.x / 100) * w;
+      let py = (tf.y / 100) * h;
+
+      if (obj.kind === 'educational') {
+        const adjusted = computeEducationalCardPosition({
+          educationalKind: obj.educationalKind,
+          px,
+          py,
+          scaleX: tf.scaleX,
+          scaleY: tf.scaleY,
+          canvasW: w,
+          canvasH: h,
+          scaleRef,
+          captionSafeBottomY,
+        });
+        px = adjusted.px;
+        py = adjusted.py;
+      }
 
       ctx.save();
+      this.resetCanvasSpacing(ctx);
       ctx.globalAlpha = tf.opacity;
       ctx.translate(px, py);
       ctx.rotate((tf.rotationZ * Math.PI) / 180);
@@ -125,13 +179,24 @@ export class Canvas2DRenderer {
       } else if (obj.kind === 'shape') {
         this.objectRenderer.drawShapeObject(ctx, obj, clipTime, w, h, scaleRef);
       } else if (obj.kind === 'educational') {
-        this.educationalRenderer.drawEducationalObject(ctx, obj, clipTime, w, h, scaleRef, px, py);
+        const showPointer = shouldDrawCalloutPointer(scene, obj, localTimeSec, hiddenTrackIds);
+        this.educationalRenderer.drawEducationalObject(
+          ctx,
+          obj,
+          clipTime,
+          w,
+          h,
+          scaleRef,
+          px,
+          py,
+          showPointer,
+        );
       } else if (obj.kind === 'image' || obj.kind === 'video') {
         this.objectRenderer.drawMediaObject(ctx, obj, clipTime, w, h, this.mediaCache.get(obj.assetId));
       }
 
       if (showSelectionBox && selectedObjectId === obj.id) {
-        ctx.strokeStyle = '#3b82f6';
+        ctx.strokeStyle = '#8FBF9F';
         ctx.lineWidth = Math.max(1.5, 2 * scaleRef);
         ctx.setLineDash([6 * scaleRef, 4 * scaleRef]);
         ctx.strokeRect(-140 * scaleRef, -50 * scaleRef, 280 * scaleRef, 100 * scaleRef);
@@ -150,52 +215,45 @@ export class Canvas2DRenderer {
     w: number,
     h: number,
   ): void {
-    if (!style.enabled || cues.length === 0) return;
-    const active = cues.find((c) => globalTimeSec >= c.start && globalTimeSec <= c.end);
-    if (!active) return;
-
     const scaleRef = Math.min(w, h) / 1080;
-    const fontSize = Math.max(14, style.fontSize * scaleRef);
-
     ctx.save();
-    ctx.font = `600 ${fontSize}px "${style.fontFamily}", sans-serif`;
+    this.resetCanvasSpacing(ctx);
+    const layout = computeCaptionBoxLayout(cues, style, globalTimeSec, w, h, (candidate, fontSize) => {
+      ctx.font = `600 ${fontSize}px "${style.fontFamily}", sans-serif`;
+      return ctx.measureText(candidate).width;
+    });
+    if (!layout) {
+      ctx.restore();
+      return;
+    }
+
+    ctx.font = `600 ${layout.fontSize}px "${style.fontFamily}", sans-serif`;
     ctx.textAlign = style.textAlign;
     ctx.textBaseline = 'middle';
-
-    const maxW = w * 0.84;
-    const lines = this.objectRenderer.wrapText(ctx, active.text, maxW);
-    const lineH = fontSize * 1.32;
-    const blockH = lines.length * lineH;
-    const maxLineW = Math.max(...lines.map((l) => ctx.measureText(l).width), 80 * scaleRef);
-
-    const anchorY =
-      style.position === 'top' ? h * 0.12 : style.position === 'center' ? h * 0.5 : h * 0.87;
-    const anchorX =
-      style.textAlign === 'left' ? w * 0.1 : style.textAlign === 'right' ? w * 0.9 : w * 0.5;
-
-    const padX = 22 * scaleRef;
-    const padY = 12 * scaleRef;
-    const boxX =
-      style.textAlign === 'left'
-        ? anchorX - padX
-        : style.textAlign === 'right'
-          ? anchorX - maxLineW - padX
-          : anchorX - maxLineW / 2 - padX;
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
 
     ctx.fillStyle = this.objectRenderer.hexToRgba(style.backgroundColor, style.backgroundOpacity);
-    this.objectRenderer.roundRect(ctx, boxX, anchorY - blockH / 2 - padY, maxLineW + padX * 2, blockH + padY * 2, 8 * scaleRef);
+    this.objectRenderer.roundRect(
+      ctx,
+      layout.boxX,
+      layout.boxY,
+      layout.boxW,
+      layout.boxH,
+      8 * scaleRef,
+    );
     ctx.fill();
 
-    const startY = anchorY - blockH / 2 + lineH / 2;
-    lines.forEach((line, idx) => {
-      const ly = startY + idx * lineH;
+    const startY = layout.anchorY - layout.blockH / 2 + layout.lineH / 2;
+    layout.lines.forEach((line, idx) => {
+      const ly = startY + idx * layout.lineH;
       if (style.outlineWidth > 0) {
         ctx.strokeStyle = style.outlineColor;
         ctx.lineWidth = style.outlineWidth * scaleRef;
-        ctx.strokeText(line, anchorX, ly);
+        ctx.strokeText(line, layout.anchorX, ly);
       }
       ctx.fillStyle = style.color;
-      ctx.fillText(line, anchorX, ly);
+      ctx.fillText(line, layout.anchorX, ly);
     });
     ctx.restore();
   }

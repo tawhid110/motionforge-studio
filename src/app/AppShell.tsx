@@ -1,29 +1,16 @@
-import {
-  Clapperboard,
-  Code2,
-  FolderKanban,
-  FolderOpen,
-  Keyboard,
-  LayoutTemplate,
-  ListVideo,
-  Search,
-  Settings,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AiGeneratorView } from '../features/aiGenerator';
 import {
-  EditorWorkspace,
   CommandPalette,
+  EditorWorkspace,
   KeyboardShortcutsModal,
   resolveStudioShortcut,
   stepTimeByFrames,
 } from '../features/editor';
 import { ProjectsView } from '../features/projects';
-import { PwaInstallButton } from '../shared/pwa';
 import { useStudioStore } from '../shared/store/studioStore';
-import type { AppSection } from '../shared/types/project';
+import { StudioMenuDrawer } from './StudioMenuDrawer';
 
 const AssetLibraryView = lazy(() =>
   import('../features/assets').then((module) => ({ default: module.AssetLibraryView })),
@@ -43,17 +30,6 @@ const SettingsView = lazy(() =>
 const TemplatesView = lazy(() =>
   import('../features/templates').then((module) => ({ default: module.TemplatesView })),
 );
-
-const NAV_ITEMS: Array<{ id: AppSection; label: string; icon: typeof FolderKanban }> = [
-  { id: 'projects', label: 'Projects', icon: FolderKanban },
-  { id: 'editor', label: 'Video Editor', icon: Clapperboard },
-  { id: 'code_editor', label: 'Code Editor', icon: Code2 },
-  { id: 'assets', label: 'Assets', icon: FolderOpen },
-  { id: 'templates', label: 'Templates', icon: LayoutTemplate },
-  { id: 'render_queue', label: 'Render Queue', icon: ListVideo },
-  { id: 'ai_generator', label: 'AI Assistant', icon: Sparkles },
-  { id: 'settings', label: 'Settings', icon: Settings },
-];
 
 export function AppShell() {
   const initialized = useStudioStore((s) => s.initialized);
@@ -78,12 +54,12 @@ export function AppShell() {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     void initializeStudio();
   }, [initializeStudio]);
 
-  // Warn user before leaving if autosave failed or unsaved changes remain
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (saveStatus === 'error' || saveStatus === 'unsaved') {
@@ -95,7 +71,6 @@ export function AppShell() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [saveStatus]);
 
-  // Global keyboard shortcuts (?, Space, Left/Right frame step, Ctrl+Z/Y, Ctrl+S, Delete)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -182,75 +157,35 @@ export function AppShell() {
 
   if (!initialized) {
     return (
-      <div className="h-screen w-screen bg-[#0e1014] flex items-center justify-center text-sm text-[#8b93a5]">
+      <div className="h-screen w-screen bg-[#0E1512] flex items-center justify-center text-sm text-[#9BB0A5]">
         Loading MotionForge Studio...
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-screen bg-[#0e1014] text-[#e6e9f0] flex flex-col overflow-hidden">
-      {/* Clean 3-Zone Top Navigation Bar */}
-      <header className="h-12 px-2 sm:px-4 bg-[#101319] border-b border-[#222732] flex items-center justify-between gap-2 sm:gap-4 md:gap-6 shrink-0">
+    <div className="h-screen w-screen bg-[#0E1512] text-[#EEF3EF] flex flex-col overflow-hidden">
+      {/* Minimal Forest & Sage Header: App Name, Search, Export, Menu */}
+      <header className="h-14 px-4 bg-[#16201B] border-b border-[#26362E] flex items-center justify-between gap-3 shrink-0">
         <button
           type="button"
           onClick={() => setActiveSection('projects')}
-          className="text-xs sm:text-sm font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+          className="min-h-[44px] flex items-center text-[15px] sm:text-base font-bold tracking-tight text-[#EEF3EF] whitespace-nowrap shrink-0 transition active:scale-[0.98]"
         >
           MotionForge Studio
         </button>
 
-        <nav
-          aria-label="Primary studio sections"
-          className="flex flex-1 min-w-0 items-center justify-center gap-1 overflow-x-auto no-scrollbar"
-        >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveSection(item.id)}
-                aria-label={item.label}
-                className={`flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-[#1d2433] text-white'
-                    : 'text-[#8b93a5] hover:text-[#e6e9f0] hover:bg-[#171b24]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{item.label}</span>
-                {item.id === 'render_queue' && activeRenderCount > 0 && (
-                  <span className="font-mono text-[10px] text-[#60a5fa]">({activeRenderCount})</span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
         <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden sm:block">
-            <PwaInstallButton />
-          </div>
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
-            title="Command palette (Ctrl/Cmd+K)"
+            title="Search & commands (Ctrl/Cmd+K)"
             aria-label="Open command palette"
-            className="p-1.5 rounded bg-[#171b24] hover:bg-[#222938] border border-[#252c3b] text-[#94a3b8] hover:text-white transition-colors shrink-0"
+            className="min-h-[44px] min-w-[44px] rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[#9BB0A5] hover:text-[#EEF3EF] flex items-center justify-center transition active:scale-[0.98]"
           >
-            <Search className="w-3.5 h-3.5" />
+            <Search className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setShortcutsOpen(true)}
-            title="Keyboard shortcuts (?)"
-            aria-label="Keyboard shortcuts"
-            className="p-1.5 rounded bg-[#171b24] hover:bg-[#222938] border border-[#252c3b] text-[#94a3b8] hover:text-white transition-colors shrink-0"
-          >
-            <Keyboard className="w-3.5 h-3.5" />
-          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -260,10 +195,23 @@ export function AppShell() {
                 setActiveSection('projects');
               }
             }}
-            className="px-3.5 py-1.5 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-4 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] text-[13px] sm:text-sm font-semibold transition active:scale-[0.98] whitespace-nowrap"
           >
-            <span className="hidden sm:inline">{activeProjectId ? 'Export Video' : 'Open Project'}</span>
-            <span className="sm:hidden">{activeProjectId ? 'Export' : 'Open'}</span>
+            Export
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            title="Open studio menu"
+            aria-label="Open studio menu"
+            aria-expanded={menuOpen}
+            className="min-h-[44px] min-w-[44px] rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[#EEF3EF] flex items-center justify-center transition active:scale-[0.98] relative"
+          >
+            <Menu className="w-5 h-5" />
+            {activeRenderCount > 0 && (
+              <span className="sr-only">{activeRenderCount} active renders</span>
+            )}
           </button>
         </div>
       </header>
@@ -271,10 +219,10 @@ export function AppShell() {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
         {activeSection === 'projects' && <ProjectsView />}
-        {activeSection === 'editor' && <EditorWorkspace onOpenExportModal={() => setExportModalOpen(true)} />}
+        {activeSection === 'editor' && <EditorWorkspace />}
         <Suspense
           fallback={
-            <div className="flex-1 flex items-center justify-center text-sm text-[#8b93a5]" role="status">
+            <div className="flex-1 flex items-center justify-center text-sm text-[#9BB0A5]" role="status">
               Loading workspace...
             </div>
           }
@@ -290,7 +238,17 @@ export function AppShell() {
         </Suspense>
       </main>
 
-      {/* Global Export & Keyboard Shortcuts Modals */}
+      {/* Slide-over Navigation & Secondary Tools Menu */}
+      <StudioMenuDrawer
+        open={menuOpen}
+        activeSection={activeSection}
+        activeRenderCount={activeRenderCount}
+        onSelectSection={setActiveSection}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+        onClose={() => setMenuOpen(false)}
+      />
+
+      {/* Global Modals */}
       <Suspense fallback={null}>
         {exportModalOpen && <ExportModal open onClose={() => setExportModalOpen(false)} />}
       </Suspense>
@@ -301,21 +259,21 @@ export function AppShell() {
         onOpenExportModal={() => setExportModalOpen(true)}
       />
 
-      {/* Toast Notifications */}
+      {/* Forest & Sage Toast Notifications */}
       {notices.length > 0 && (
         <div
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"
+          className="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"
         >
           {notices.map((n) => (
             <div
               key={n.id}
-              className={`pointer-events-auto rounded px-3.5 py-2.5 text-xs border shadow-lg flex items-center justify-between gap-3 ${
+              className={`pointer-events-auto rounded-xl px-4 py-3 text-[13px] border shadow-lg flex items-center justify-between gap-3 ${
                 n.tone === 'error'
-                  ? 'bg-[#2a1519] border-[#612530] text-[#fecaca]'
+                  ? 'bg-[#251717] border-[#D97777]/50 text-[#F4C4C4]'
                   : n.tone === 'success'
-                    ? 'bg-[#122620] border-[#1f4d3d] text-[#bbf7d0]'
-                    : 'bg-[#181e2a] border-[#2d374c] text-[#e2e8f0]'
+                    ? 'bg-[#16271F] border-[#8FBF9F]/50 text-[#EEF3EF]'
+                    : 'bg-[#16201B] border-[#26362E] text-[#EEF3EF]'
               }`}
             >
               <span>{n.message}</span>
@@ -323,9 +281,9 @@ export function AppShell() {
                 type="button"
                 onClick={() => dismissNotice(n.id)}
                 aria-label="Dismiss notification"
-                className="opacity-70 hover:opacity-100"
+                className="min-h-[32px] min-w-[32px] -mr-1 rounded-lg flex items-center justify-center opacity-75 hover:opacity-100"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           ))}

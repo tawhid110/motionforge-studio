@@ -1,18 +1,7 @@
+import { wrapTextWithMeasure } from './portraitLayout';
+
 export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const words = text.split(/\s+/);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
-    }
-  }
-  if (current) lines.push(current);
-  return lines.length > 0 ? lines : [''];
+  return wrapTextWithMeasure(text, maxWidth, (candidate) => ctx.measureText(candidate).width);
 }
 
 export function roundRect(

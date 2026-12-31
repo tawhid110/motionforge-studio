@@ -26,7 +26,7 @@ export function ModelPreviewModal({ asset, onClose }: ModelPreviewModalProps) {
       duration: 10,
       engine: 'threejs',
       sceneType: '3d_animation',
-      backgroundColor: '#0e1118',
+      backgroundColor: '#0E1512',
       camera: { type: 'perspective', position: [0, 0.5, 4.2], target: [0, 0, 0], fov: 40, movement: 'static', keyframes: [] },
       lights: createDefaultStudioLights(),
       transitionIn: { type: 'cut', duration: 0 },
@@ -50,7 +50,7 @@ export function ModelPreviewModal({ asset, onClose }: ModelPreviewModalProps) {
           scaleY: 1,
           scaleZ: 1,
           opacity: 1,
-          color: '#cbd5e1',
+          color: '#EEF3EF',
           motionPreset: 'none',
           keyframes: [],
           modelKind: asset.extension === 'obj' ? 'imported_obj' : 'imported_glb',
@@ -77,7 +77,7 @@ export function ModelPreviewModal({ asset, onClose }: ModelPreviewModalProps) {
           const canvas = renderer.renderFrame();
           if (canvas && !host.contains(canvas)) {
             host.innerHTML = '';
-            canvas.className = 'w-full h-full object-contain rounded';
+            canvas.className = 'w-full h-full object-contain rounded-xl';
             host.appendChild(canvas);
           }
           t += 0.08;
@@ -103,11 +103,11 @@ export function ModelPreviewModal({ asset, onClose }: ModelPreviewModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-      <div className="w-full max-w-xl rounded-lg bg-[#14171d] border border-[#2b3242] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#252b38] flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-white">{asset.name}</h2>
-            <p className="text-[11px] text-[#8b93a5] uppercase">
+      <div className="w-full max-w-xl rounded-xl bg-[#16201B] border border-[#26362E] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#26362E] flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-[#EEF3EF] truncate">{asset.name}</h2>
+            <p className="text-[13px] text-[#9BB0A5] uppercase">
               {asset.extension} 3D Model · {(asset.sizeBytes / 1024).toFixed(1)} KB
             </p>
           </div>
@@ -115,21 +115,21 @@ export function ModelPreviewModal({ asset, onClose }: ModelPreviewModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close 3D model preview"
-            className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#1f2533]"
+            className="min-h-[44px] min-w-[44px] -mr-2 rounded-xl flex items-center justify-center text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24]"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-4">
           {errorMsg ? (
-            <div className="h-[320px] flex items-center justify-center text-xs text-red-300 bg-[#1a1216] rounded border border-[#4a2029] p-4 text-center">
+            <div className="h-[320px] flex items-center justify-center text-[13px] text-[#F4C4C4] bg-[#251717] rounded-xl border border-[#D97777]/50 p-4 text-center">
               {errorMsg}
             </div>
           ) : (
             <div
               ref={containerRef}
-              className="h-[320px] w-full bg-[#0b0d12] rounded border border-[#242a37] flex items-center justify-center"
+              className="h-[320px] w-full bg-[#0E1512] rounded-xl border border-[#26362E] flex items-center justify-center"
             />
           )}
         </div>

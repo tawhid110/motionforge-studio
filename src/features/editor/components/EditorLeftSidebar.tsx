@@ -7,7 +7,6 @@ import type {
   ShapeKind,
   TextAnimationPreset,
 } from '../../../shared/types/project';
-import { EditorSidebarContent, type LeftTab } from './EditorSidebarContent';
 import {
   create3DLayerObject,
   createAudioLayerClip,
@@ -16,6 +15,7 @@ import {
   createShapeLayerObject,
   createTextLayerObject,
 } from '../sceneObjectFactory';
+import { EditorSidebarContent, type LeftTab } from './EditorSidebarContent';
 
 type SidebarTab = LeftTab | 'captions';
 
@@ -98,9 +98,9 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer, mobile = false }: Edit
 
   return (
     <aside
-      className={`${mobile ? 'w-full' : 'w-[286px]'} bg-[#14171d] border-r border-[#252a36] flex shrink-0 overflow-hidden`}
+      className={`${mobile ? 'w-full h-full' : 'w-[292px]'} bg-[#16201B] border-r border-[#26362E] flex shrink-0 overflow-hidden`}
     >
-      <div className="w-[64px] bg-[#101319] border-r border-[#222732] py-2 flex flex-col items-center gap-1 shrink-0">
+      <div className="w-[68px] bg-[#0E1512] border-r border-[#26362E] py-2 px-1 flex flex-col items-center gap-1 overflow-y-auto no-scrollbar shrink-0">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const selected = activeTab === tab.id;
@@ -114,10 +114,10 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer, mobile = false }: Edit
               }}
               title={tab.label}
               aria-label={tab.label}
-              className={`w-[54px] py-2 rounded flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
+              className={`w-full min-h-[44px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition active:scale-[0.98] ${
                 selected
-                  ? 'bg-[#1f2633] text-[#60a5fa]'
-                  : 'text-[#8b93a5] hover:text-[#e6e9f0] hover:bg-[#191d26]'
+                  ? 'bg-[#8FBF9F] text-[#0E1512]'
+                  : 'text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -127,7 +127,7 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer, mobile = false }: Edit
         })}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
         <EditorSidebarContent
           activeTab={activeTab}
           project={project}

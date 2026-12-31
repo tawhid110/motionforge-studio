@@ -68,58 +68,51 @@ export function CaptionEditorDrawer({ open, onClose }: CaptionEditorDrawerProps)
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex justify-end">
-      <div className="w-full max-w-lg bg-[#14171d] border-l border-[#282e3b] h-full flex flex-col">
-        <div className="px-4 py-3 border-b border-[#252b38] flex items-center justify-between">
+    <div className="fixed inset-0 z-50 bg-black/65 flex justify-end">
+      <div className="w-full max-w-lg bg-[#16201B] border-l border-[#26362E] h-full flex flex-col">
+        <div className="px-4 py-3.5 border-b border-[#26362E] flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#f1f5f9]">Caption &amp; Subtitle Editor</h2>
-            <p className="text-xs text-[#8b93a5]">Manual editing, SRT/VTT import, narration sync, and burn-in styling</p>
+            <h2 className="text-sm font-semibold text-[#EEF3EF]">Captions &amp; Subtitles</h2>
+            <p className="text-[13px] text-[#9BB0A5]">Manual cues, SRT/VTT import, narration sync &amp; styling</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close caption editor"
-            className="p-1.5 rounded text-[#9aa3b5] hover:text-white hover:bg-[#1f2532]"
+            className="min-h-[44px] min-w-[44px] -mr-2 rounded-xl flex items-center justify-center text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24]"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Actions Bar */}
-        <div className="px-4 py-2.5 border-b border-[#222835] flex flex-wrap items-center gap-2">
+        <div className="px-4 py-3 border-b border-[#26362E] flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={addManualCue}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#222836] hover:bg-[#2c3447] text-xs text-white"
+            className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[13px] font-semibold text-[#0E1512] transition active:scale-[0.98]"
           >
-            <Plus className="w-3.5 h-3.5" /> Add Cue
+            <Plus className="w-4 h-4" /> Add Cue
           </button>
           <button
             type="button"
             onClick={handleGenerateFromNarration}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#1d2d4a] hover:bg-[#24395e] text-xs text-[#93c5fd]"
+            className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl bg-[#1E2B24] hover:bg-[#26362E] border border-[#26362E] text-[13px] text-[#8FBF9F] transition active:scale-[0.98]"
           >
-            <Wand2 className="w-3.5 h-3.5" /> Sync from Narration
+            <Wand2 className="w-4 h-4" /> Sync Narration
           </button>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#1c212c] hover:bg-[#252c3b] text-xs text-[#cbd5e1]"
+            className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] text-[#EEF3EF]"
           >
-            <Upload className="w-3.5 h-3.5" /> Import SRT/VTT
+            <Upload className="w-4 h-4" /> Import
           </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".srt,.vtt"
-            onChange={handleImportFile}
-            className="hidden"
-          />
+          <input ref={fileInputRef} type="file" accept=".srt,.vtt" onChange={handleImportFile} className="hidden" />
           <button
             type="button"
             onClick={() => downloadSubtitleFile('srt')}
             disabled={project.captions.length === 0}
-            className="flex items-center gap-1 px-2 py-1.5 rounded bg-[#1c212c] hover:bg-[#252c3b] text-xs text-[#cbd5e1] disabled:opacity-40"
+            className="min-h-[40px] flex items-center gap-1 px-3 rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] text-[#EEF3EF] disabled:opacity-40"
           >
             <Download className="w-3.5 h-3.5" /> SRT
           </button>
@@ -127,95 +120,94 @@ export function CaptionEditorDrawer({ open, onClose }: CaptionEditorDrawerProps)
             type="button"
             onClick={() => downloadSubtitleFile('vtt')}
             disabled={project.captions.length === 0}
-            className="flex items-center gap-1 px-2 py-1.5 rounded bg-[#1c212c] hover:bg-[#252c3b] text-xs text-[#cbd5e1] disabled:opacity-40"
+            className="min-h-[40px] flex items-center gap-1 px-3 rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] text-[#EEF3EF] disabled:opacity-40"
           >
             <Download className="w-3.5 h-3.5" /> VTT
           </button>
         </div>
 
-        {/* Caption Style Settings */}
-        <div className="px-4 py-3 border-b border-[#222835] bg-[#11141a] space-y-2.5 text-xs">
-          <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 font-medium text-[#e6e9f0]">
+        <div className="px-4 py-3 border-b border-[#26362E] bg-[#0E1512] space-y-3 text-[13px]">
+          <div className="flex items-center justify-between gap-2">
+            <label className="flex items-center gap-2 font-medium text-[#EEF3EF]">
               <input
                 type="checkbox"
                 checked={project.captionStyle.enabled}
                 onChange={(e) => updateCaptionStyle({ enabled: e.target.checked })}
+                className="accent-[#8FBF9F]"
               />
               Display &amp; Burn-In Subtitles
             </label>
-            <div className="flex items-center gap-2">
-              <label className="flex items-center gap-1 text-[11px] text-[#8b93a5]">
+            <div className="flex items-center gap-2.5">
+              <label className="flex items-center gap-1 text-[13px] text-[#9BB0A5]">
                 Color
                 <input
                   type="color"
                   value={project.captionStyle.color}
                   onChange={(e) => updateCaptionStyle({ color: e.target.value })}
-                  className="w-5 h-5 bg-transparent cursor-pointer"
+                  className="w-6 h-6 bg-transparent cursor-pointer"
                 />
               </label>
-              <label className="flex items-center gap-1 text-[11px] text-[#8b93a5]">
+              <label className="flex items-center gap-1 text-[13px] text-[#9BB0A5]">
                 Bg
                 <input
                   type="color"
                   value={project.captionStyle.backgroundColor}
                   onChange={(e) => updateCaptionStyle({ backgroundColor: e.target.value })}
-                  className="w-5 h-5 bg-transparent cursor-pointer"
+                  className="w-6 h-6 bg-transparent cursor-pointer"
                 />
               </label>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <label className="space-y-0.5">
-              <span className="text-[11px] text-[#8b93a5]">Position</span>
+            <label className="space-y-1">
+              <span className="text-[13px] text-[#9BB0A5]">Position</span>
               <select
                 value={project.captionStyle.position}
                 onChange={(e) => updateCaptionStyle({ position: e.target.value as 'bottom' | 'center' | 'top' })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
+                className="w-full min-h-[38px] bg-[#16201B] border border-[#26362E] rounded-xl px-2 text-[13px] text-[#EEF3EF]"
               >
                 <option value="bottom">Bottom</option>
                 <option value="center">Center</option>
                 <option value="top">Top</option>
               </select>
             </label>
-            <label className="space-y-0.5">
-              <span className="text-[11px] text-[#8b93a5]">Align</span>
+            <label className="space-y-1">
+              <span className="text-[13px] text-[#9BB0A5]">Align</span>
               <select
                 value={project.captionStyle.textAlign}
                 onChange={(e) => updateCaptionStyle({ textAlign: e.target.value as 'left' | 'center' | 'right' })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
+                className="w-full min-h-[38px] bg-[#16201B] border border-[#26362E] rounded-xl px-2 text-[13px] text-[#EEF3EF]"
               >
                 <option value="center">Center</option>
                 <option value="left">Left</option>
                 <option value="right">Right</option>
               </select>
             </label>
-            <label className="space-y-0.5">
-              <span className="text-[11px] text-[#8b93a5]">Font Size</span>
+            <label className="space-y-1">
+              <span className="text-[13px] text-[#9BB0A5]">Size</span>
               <input
                 type="number"
                 min={18}
                 max={72}
                 value={project.captionStyle.fontSize}
                 onChange={(e) => updateCaptionStyle({ fontSize: Number(e.target.value) || 34 })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
+                className="w-full min-h-[38px] bg-[#16201B] border border-[#26362E] rounded-xl px-2 font-mono text-[13px] text-[#EEF3EF]"
               />
             </label>
           </div>
         </div>
 
-        {/* Cue List */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {project.captions.length === 0 ? (
-            <div className="text-center py-10 text-xs text-[#8b93a5]">
-              No captions yet. Click &ldquo;Add Cue&rdquo;, &ldquo;Sync from Narration&rdquo;, or import an SRT/VTT file.
+            <div className="text-center py-10 text-[13px] text-[#9BB0A5]">
+              No captions yet. Tap &ldquo;Add Cue&rdquo;, &ldquo;Sync Narration&rdquo;, or import SRT/VTT.
             </div>
           ) : (
             project.captions.map((cue) => (
-              <div key={cue.id} className="p-2.5 rounded bg-[#181c24] border border-[#252b38] space-y-2">
+              <div key={cue.id} className="p-3 rounded-xl bg-[#0E1512] border border-[#26362E] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-[13px]">
                     <input
                       type="number"
                       step={0.1}
@@ -229,9 +221,9 @@ export function CaptionEditorDrawer({ open, onClose }: CaptionEditorDrawerProps)
                           ),
                         )
                       }
-                      className="w-20 bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-0.5 font-mono text-xs"
+                      className="w-20 min-h-[36px] bg-[#16201B] border border-[#26362E] rounded-lg px-2 font-mono text-[13px] text-[#EEF3EF]"
                     />
-                    <span className="text-[#64748b]">→</span>
+                    <span className="text-[#9BB0A5]">→</span>
                     <input
                       type="number"
                       step={0.1}
@@ -245,16 +237,16 @@ export function CaptionEditorDrawer({ open, onClose }: CaptionEditorDrawerProps)
                           ),
                         )
                       }
-                      className="w-20 bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-0.5 font-mono text-xs"
+                      className="w-20 min-h-[36px] bg-[#16201B] border border-[#26362E] rounded-lg px-2 font-mono text-[13px] text-[#EEF3EF]"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setCaptions(project.captions.filter((c) => c.id !== cue.id))}
                     aria-label="Delete caption cue"
-                    className="p-1 text-[#8b93a5] hover:text-red-400"
+                    className="p-1.5 rounded-lg text-[#9BB0A5] hover:text-[#D97777] hover:bg-[#251717]"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
                 <textarea
@@ -265,7 +257,7 @@ export function CaptionEditorDrawer({ open, onClose }: CaptionEditorDrawerProps)
                       project.captions.map((c) => (c.id === cue.id ? { ...c, text: e.target.value } : c)),
                     )
                   }
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 text-xs text-[#f1f5f9]"
+                  className="w-full bg-[#16201B] border border-[#26362E] rounded-xl px-3 py-2 text-[13px] text-[#EEF3EF]"
                 />
               </div>
             ))

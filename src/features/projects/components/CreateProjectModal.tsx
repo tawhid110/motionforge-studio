@@ -25,28 +25,28 @@ export function CreateProjectModal({
   onSubmit: (event: React.FormEvent) => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-md rounded-lg bg-[#14171d] border border-[#2a3140] p-5 space-y-4"
+        className="w-full max-w-md rounded-xl bg-[#16201B] border border-[#26362E] p-5 space-y-4"
       >
-        <h2 className="text-base font-semibold text-[#f8fafc]">Create New Project</h2>
-        <label className="block space-y-1 text-xs">
-          <span className="text-[#9aa3b5]">Project Name</span>
+        <h2 className="text-base font-semibold text-[#EEF3EF]">New Project</h2>
+        <label className="block space-y-1.5 text-[13px]">
+          <span className="text-[#9BB0A5]">Project Name</span>
           <input
             value={name}
             onChange={(e) => onNameChange(e.target.value)}
             required
-            className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-[#3b82f6]"
+            className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-3.5 text-sm text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
           />
         </label>
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <label className="space-y-1">
-            <span className="text-[#9aa3b5]">Resolution &amp; Aspect</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+          <label className="space-y-1.5">
+            <span className="text-[#9BB0A5]">Aspect &amp; Resolution</span>
             <select
               value={aspect}
               onChange={(e) => onAspectChange(e.target.value)}
-              className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-2.5 py-2 text-xs text-white"
+              className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-3 text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
             >
               {ASPECT_PRESETS.map((preset) => (
                 <option key={preset.id} value={`${preset.width}x${preset.height}`}>
@@ -55,12 +55,12 @@ export function CreateProjectModal({
               ))}
             </select>
           </label>
-          <label className="space-y-1">
-            <span className="text-[#9aa3b5]">Frame Rate</span>
+          <label className="space-y-1.5">
+            <span className="text-[#9BB0A5]">Frame Rate</span>
             <select
               value={fps}
               onChange={(e) => onFpsChange(Number(e.target.value) as 24 | 30 | 60)}
-              className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-2.5 py-2 text-xs text-white"
+              className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-3 text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
             >
               <option value={24}>24 FPS</option>
               <option value={30}>30 FPS</option>
@@ -68,12 +68,12 @@ export function CreateProjectModal({
             </select>
           </label>
         </div>
-        <label className="block space-y-1 text-xs">
-          <span className="text-[#9aa3b5]">Visual Style Preset</span>
+        <label className="block space-y-1.5 text-[13px]">
+          <span className="text-[#9BB0A5]">Visual Style Preset</span>
           <select
             value={style}
             onChange={(e) => onStyleChange(e.target.value as StylePresetId)}
-            className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-2.5 py-2 text-xs text-white"
+            className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-3 text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
           >
             {VISUAL_STYLE_PRESETS.map((preset) => (
               <option key={preset.id} value={preset.id}>
@@ -82,17 +82,17 @@ export function CreateProjectModal({
             ))}
           </select>
         </label>
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex justify-end gap-2.5 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded bg-[#1d222d] hover:bg-[#262d3c] text-xs text-[#cbd5e1]"
+            className="min-h-[44px] px-4 rounded-xl bg-[#1E2B24] hover:bg-[#26362E] text-[13px] font-medium text-[#EEF3EF] transition active:scale-[0.98]"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white"
+            className="min-h-[44px] px-5 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[13px] font-semibold text-[#0E1512] transition active:scale-[0.98]"
           >
             Create Project
           </button>

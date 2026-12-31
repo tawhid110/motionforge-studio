@@ -1,17 +1,7 @@
-import {
-  AlertCircle,
-  Clapperboard,
-  Code2,
-  Loader2,
-  Settings,
-  Sparkles,
-} from 'lucide-react';
+import { AlertCircle, Clapperboard, Code2, Loader2, Settings, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { generateCaptionsFromSceneNarrations } from '../../../shared/captions/subtitleParser';
-import {
-  convertAiPlanToScenes,
-  createBlankProject,
-} from '../../../shared/presets/demoProjects';
+import { convertAiPlanToScenes, createBlankProject } from '../../../shared/presets/demoProjects';
 import { VISUAL_STYLE_PRESETS } from '../../../shared/presets/stylePresets';
 import {
   computeProjectDuration,
@@ -77,7 +67,7 @@ export function AiGeneratorView() {
     if (!aiReady) {
       setErrorMsg(
         !globalSettings.aiEnabled
-          ? 'AI Assistant is currently disabled in Studio Settings. Enable it in Settings or continue with Manual / Code Editor.'
+          ? 'AI Assistant is disabled in Settings. Enable it in Settings or continue with Manual / Code Editor.'
           : 'AI not configured on server. Configure an optional provider in server settings or continue with Manual / Code Editor.',
       );
       return;
@@ -166,97 +156,95 @@ export function AiGeneratorView() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0e1014] p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-5">
-        {/* Optional AI Status Banner when Disabled or Unconfigured */}
+    <div className="flex-1 overflow-y-auto bg-[#0E1512] p-4 sm:p-6 lg:p-8">
+      <div className="max-w-5xl mx-auto space-y-5">
         {statusChecked && !aiReady && (
           <div
             data-testid="ai-not-configured-banner"
-            className="rounded-lg bg-[#171b24] border border-[#2c3547] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+            className="rounded-xl bg-[#16201B] border border-[#26362E] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
           >
             <div className="space-y-1">
-              <div className="text-sm font-semibold text-[#f8fafc]">
+              <div className="text-sm font-semibold text-[#EEF3EF]">
                 {!selectedProviderConfigured
-                  ? 'AI not configured'
-                  : 'Optional AI Assistant is disabled (Local-First Mode)'}
+                  ? 'AI not configured (Local-First Mode)'
+                  : 'Optional AI Assistant is disabled'}
               </div>
-              <p className="text-xs text-[#9aa3b5] max-w-2xl">
+              <p className="text-[13px] text-[#9BB0A5] max-w-2xl">
                 {!selectedProviderConfigured
-                  ? 'No external AI provider credentials are active on this server. MotionForge Studio remains 100% operational for manual editing, pseudocode scripting, 3D rendering, and video export.'
-                  : 'You are running in local-only mode. Enable the optional AI Assistant in Settings whenever you want to generate scene plans from scripts.'}
+                  ? 'MotionForge Studio runs 100% offline without AI credentials for manual editing, pseudocode scripting, 3D rendering, and video export.'
+                  : 'Enable the optional AI Assistant in Settings whenever you want to generate scene plans from scripts.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveSection('settings')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#222a3a] hover:bg-[#2d374c] text-xs font-medium text-white"
+                className="min-h-[44px] flex items-center gap-1.5 px-3.5 rounded-xl bg-[#1E2B24] hover:bg-[#26362E] border border-[#26362E] text-[13px] font-medium text-[#EEF3EF]"
               >
-                <Settings className="w-3.5 h-3.5" />
-                Configure in Settings
+                <Settings className="w-4 h-4 text-[#8FBF9F]" />
+                Settings
               </button>
               <button
                 type="button"
                 onClick={() => setActiveSection('code_editor')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#1a1f29] hover:bg-[#242c3b] border border-[#2b3344] text-xs font-medium text-[#cbd5e1]"
+                className="min-h-[44px] flex items-center gap-1.5 px-3.5 rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] font-medium text-[#EEF3EF]"
               >
-                <Code2 className="w-3.5 h-3.5" />
-                Use Code Editor
+                <Code2 className="w-4 h-4 text-[#8FBF9F]" />
+                Code Editor
               </button>
               <button
                 type="button"
                 onClick={() => setActiveSection('editor')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#1a1f29] hover:bg-[#242c3b] border border-[#2b3344] text-xs font-medium text-[#cbd5e1]"
+                className="min-h-[44px] flex items-center gap-1.5 px-3.5 rounded-xl bg-[#0E1512] hover:bg-[#1E2B24] border border-[#26362E] text-[13px] font-medium text-[#EEF3EF]"
               >
-                <Clapperboard className="w-3.5 h-3.5" />
-                Use Manual Editor
+                <Clapperboard className="w-4 h-4 text-[#8FBF9F]" />
+                Manual Editor
               </button>
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column: Script & Generation Controls */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <form onSubmit={handleGenerate} className="lg:col-span-5 space-y-4">
             <div className="space-y-1">
-              <h1 className="text-xl font-bold text-[#f8fafc]">Optional AI Assistant</h1>
-              <p className="text-xs text-[#8b93a5]">
-                Optionally convert a narration script into the same validated scene format used by the Manual Editor and Code Editor.
+              <h1 className="text-xl font-bold text-[#EEF3EF]">Optional AI Assistant</h1>
+              <p className="text-[13px] text-[#9BB0A5]">
+                Optionally convert a narration script into the same validated scene format used by the Manual and Code editors.
               </p>
             </div>
 
-            <div className="rounded-lg bg-[#14171d] border border-[#252b38] p-4 space-y-3.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#cbd5e1]">Script or Video Brief</span>
-                <div className="flex gap-1.5">
+            <div className="rounded-xl bg-[#16201B] border border-[#26362E] p-4 space-y-4">
+              <div className="flex items-center justify-between gap-2 text-[13px]">
+                <span className="font-medium text-[#EEF3EF]">Script or Brief</span>
+                <div className="flex gap-2">
                   {SAMPLE_PROMPTS.map((_, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setPrompt(SAMPLE_PROMPTS[idx])}
-                      className="text-[11px] text-[#60a5fa] hover:underline"
+                      className="text-[13px] text-[#8FBF9F] hover:underline"
                     >
-                      Example {idx + 1}
+                      Ex {idx + 1}
                     </button>
                   ))}
                 </div>
               </div>
 
               <textarea
-                rows={6}
+                rows={5}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Paste your narration script or describe the educational video..."
-                className="w-full bg-[#0e1014] border border-[#2b3242] rounded p-3 text-xs text-[#f1f5f9] leading-relaxed focus:outline-none focus:border-[#3b82f6]"
+                placeholder="Paste your narration script or describe the video..."
+                className="w-full bg-[#0E1512] border border-[#26362E] rounded-xl p-3 text-[13px] text-[#EEF3EF] leading-relaxed focus:outline-none focus:border-[#8FBF9F]"
               />
 
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
                 <label className="space-y-1">
-                  <span className="text-[11px] text-[#8b93a5]">Visual Style Preset</span>
+                  <span className="text-[#9BB0A5]">Visual Preset</span>
                   <select
                     value={stylePreset}
                     onChange={(e) => setStylePreset(e.target.value as StylePresetId)}
-                    className="w-full bg-[#0e1014] border border-[#2b3242] rounded px-2.5 py-1.5 text-xs"
+                    className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2.5 text-[13px] text-[#EEF3EF]"
                   >
                     {VISUAL_STYLE_PRESETS.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -267,46 +255,46 @@ export function AiGeneratorView() {
                 </label>
 
                 <label className="space-y-1">
-                  <span className="text-[11px] text-[#8b93a5]">Target Aspect Ratio</span>
+                  <span className="text-[#9BB0A5]">Aspect Ratio</span>
                   <select
                     value={aspectRatio}
                     onChange={(e) => setAspectRatio(e.target.value as '9:16' | '16:9' | '1:1')}
-                    className="w-full bg-[#0e1014] border border-[#2b3242] rounded px-2.5 py-1.5 text-xs"
+                    className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2.5 text-[13px] text-[#EEF3EF]"
                   >
-                    <option value="9:16">9:16 Vertical (1080×1920)</option>
-                    <option value="16:9">16:9 Landscape (1920×1080)</option>
-                    <option value="1:1">1:1 Square (1080×1080)</option>
+                    <option value="9:16">9:16 Vertical</option>
+                    <option value="16:9">16:9 Landscape</option>
+                    <option value="1:1">1:1 Square</option>
                   </select>
                 </label>
 
                 <label className="space-y-1">
-                  <span className="text-[11px] text-[#8b93a5]">Target Duration (sec)</span>
+                  <span className="text-[#9BB0A5]">Duration (sec)</span>
                   <input
                     type="number"
                     min={10}
                     max={180}
                     value={targetDuration}
                     onChange={(e) => setTargetDuration(Number(e.target.value) || 30)}
-                    className="w-full bg-[#0e1014] border border-[#2b3242] rounded px-2.5 py-1.5 font-mono text-xs"
+                    className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-3 font-mono text-[13px] text-[#EEF3EF]"
                   />
                 </label>
 
                 <label className="space-y-1">
-                  <span className="text-[11px] text-[#8b93a5]">Server AI Provider</span>
+                  <span className="text-[#9BB0A5]">Provider</span>
                   <select
                     value={provider}
                     onChange={(e) => setProvider(e.target.value as 'gemini' | 'openai_compatible')}
-                    className="w-full bg-[#0e1014] border border-[#2b3242] rounded px-2.5 py-1.5 text-xs"
+                    className="w-full min-h-[44px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2.5 text-[13px] text-[#EEF3EF]"
                   >
-                    <option value="gemini">Gemini (gemini-helium)</option>
-                    <option value="openai_compatible">OpenAI-Compatible Server Proxy</option>
+                    <option value="gemini">Gemini</option>
+                    <option value="openai_compatible">OpenAI-Compatible</option>
                   </select>
                 </label>
               </div>
 
               {errorMsg && (
-                <div className="p-2.5 rounded bg-[#2a1519] border border-[#5c232d] text-xs text-[#fca5a5] flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-[#251717] border border-[#D97777]/50 text-[13px] text-[#F4C4C4] flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#D97777]" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -314,52 +302,51 @@ export function AiGeneratorView() {
               <button
                 type="submit"
                 disabled={loading || !aiReady}
-                className="w-full py-2.5 rounded bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-45 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[44px] rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] disabled:opacity-45 text-[#0E1512] text-[13px] font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98]"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 <span>
                   {loading
-                    ? 'Generating Validated Scene Plan...'
+                    ? 'Generating Scene Plan...'
                     : !aiReady
                       ? 'AI Not Configured / Disabled'
-                      : 'Generate Structured Scene Plan'}
+                      : 'Generate Scene Plan'}
                 </span>
               </button>
             </div>
           </form>
 
-        <AiPlanPreview
-          plan={plan}
-          activeProject={activeProject}
-          validationWarnings={validationWarnings}
-          rawJsonPreview={rawJsonPreview}
-          onCreateProject={() => void applyAsNewProject()}
-          onAppend={appendToActiveProject}
-          onRequestReplace={() => setConfirmReplaceOpen(true)}
-        />
+          <AiPlanPreview
+            plan={plan}
+            activeProject={activeProject}
+            validationWarnings={validationWarnings}
+            rawJsonPreview={rawJsonPreview}
+            onCreateProject={() => void applyAsNewProject()}
+            onAppend={appendToActiveProject}
+            onRequestReplace={() => setConfirmReplaceOpen(true)}
+          />
         </div>
       </div>
 
-      {/* Confirm Overwrite Modal */}
       {confirmReplaceOpen && activeProject && (
-        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-lg bg-[#14171d] border border-[#2a3140] p-5 space-y-4">
-            <h2 className="text-base font-semibold text-white">Replace Existing Scenes?</h2>
-            <p className="text-xs text-[#9aa3b5]">
-              This will replace all {activeProject.scenes.length} existing scenes in &ldquo;{activeProject.name}&rdquo; with the newly generated plan. You can undo this action in the Editor.
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-xl bg-[#16201B] border border-[#26362E] p-5 space-y-4">
+            <h2 className="text-base font-semibold text-[#EEF3EF]">Replace Existing Scenes?</h2>
+            <p className="text-[13px] text-[#9BB0A5] leading-relaxed">
+              This replaces all {activeProject.scenes.length} existing scenes in &ldquo;{activeProject.name}&rdquo; with the newly generated plan.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmReplaceOpen(false)}
-                className="px-3 py-1.5 rounded bg-[#1d222d] text-xs text-[#cbd5e1]"
+                className="min-h-[44px] px-4 rounded-xl bg-[#1E2B24] text-[13px] text-[#EEF3EF]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={replaceActiveProjectScenes}
-                className="px-3.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white"
+                className="min-h-[44px] px-4 rounded-xl bg-[#D97777] hover:bg-[#E28888] text-[13px] font-semibold text-[#0E1512]"
               >
                 Confirm Replace
               </button>

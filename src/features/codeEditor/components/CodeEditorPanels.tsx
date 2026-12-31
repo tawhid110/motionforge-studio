@@ -1,4 +1,14 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, Code2, FileJson, Info, PlusCircle, Replace, ShieldCheck } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Code2,
+  FileJson,
+  Info,
+  PlusCircle,
+  Replace,
+  ShieldCheck,
+} from 'lucide-react';
 import type { Project } from '../../../shared/types/project';
 import type { CodeEditorMode, ParseDiagnostic } from '../types';
 
@@ -10,13 +20,13 @@ export function CodeEditorModeSwitcher({
   onChange: (mode: CodeEditorMode) => void;
 }) {
   const modes = [
-    { id: 'pseudocode', label: 'Pseudocode DSL', icon: Code2 },
-    { id: 'script', label: 'Sandboxed JS / TS', icon: ShieldCheck },
-    { id: 'json', label: 'Structured JSON', icon: FileJson },
+    { id: 'pseudocode', label: 'Pseudocode', icon: Code2 },
+    { id: 'script', label: 'JS / TS', icon: ShieldCheck },
+    { id: 'json', label: 'JSON', icon: FileJson },
   ] as const;
 
   return (
-    <div className="flex items-center gap-1 bg-[#14171d] border border-[#252b38] rounded p-1">
+    <div className="flex items-center gap-1 bg-[#16201B] border border-[#26362E] rounded-xl p-1">
       {modes.map((item) => {
         const Icon = item.icon;
         const selected = mode === item.id;
@@ -25,11 +35,11 @@ export function CodeEditorModeSwitcher({
             key={item.id}
             type="button"
             onClick={() => onChange(item.id)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
-              selected ? 'bg-[#222a3a] text-white' : 'text-[#8b93a5] hover:text-[#e6e9f0]'
+            className={`min-h-[40px] flex items-center gap-1.5 px-3 rounded-lg text-[13px] font-medium transition active:scale-[0.98] ${
+              selected ? 'bg-[#8FBF9F] text-[#0E1512]' : 'text-[#9BB0A5] hover:text-[#EEF3EF]'
             }`}
           >
-            <Icon className="w-3.5 h-3.5" />
+            <Icon className="w-4 h-4" />
             <span>{item.label}</span>
           </button>
         );
@@ -48,29 +58,32 @@ export function CodeEditorDiagnostics({
   if (diagnostics.length === 0) return null;
 
   return (
-    <div data-testid="code-editor-diagnostics" className="rounded-lg bg-[#14171d] border border-[#252b38] p-3.5 space-y-2">
-      <div className="text-xs font-semibold text-[#e6e9f0]">Validation Diagnostics ({diagnostics.length})</div>
-      <div className="space-y-1.5 max-h-44 overflow-y-auto">
+    <div
+      data-testid="code-editor-diagnostics"
+      className="rounded-xl bg-[#16201B] border border-[#26362E] p-4 space-y-2.5"
+    >
+      <div className="text-[13px] font-semibold text-[#EEF3EF]">Diagnostics ({diagnostics.length})</div>
+      <div className="space-y-2 max-h-48 overflow-y-auto">
         {diagnostics.map((diagnostic, index) => (
           <button
             type="button"
             key={index}
             onClick={() => onJumpToLine(diagnostic.line)}
             aria-label={`Jump to line ${diagnostic.line}: ${diagnostic.message}`}
-            className={`px-2.5 py-2 rounded text-xs flex items-start gap-2 border ${
+            className={`w-full text-left px-3 py-2.5 rounded-xl text-[13px] flex items-start gap-2.5 border transition ${
               diagnostic.severity === 'error'
-                ? 'bg-[#2a1519] border-[#5c232d] text-[#fca5a5]'
+                ? 'bg-[#251717] border-[#D97777]/50 text-[#F4C4C4]'
                 : diagnostic.severity === 'warning'
-                  ? 'bg-[#231e14] border-[#4a3b1b] text-[#fcd34d]'
-                  : 'bg-[#131d2a] border-[#253b54] text-[#93c5fd]'
+                  ? 'bg-[#232016] border-[#C4B68C]/50 text-[#EAE0BE]'
+                  : 'bg-[#16261F] border-[#8FBF9F]/40 text-[#EEF3EF]'
             }`}
           >
             {diagnostic.severity === 'error' ? (
-              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#D97777]" />
             ) : diagnostic.severity === 'warning' ? (
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C4B68C]" />
             ) : (
-              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#8FBF9F]" />
             )}
             <span>
               <strong className="font-mono">Line {diagnostic.line}:</strong> {diagnostic.message}
@@ -96,14 +109,17 @@ export function ParsedProjectPanel({
   onRequestReplace: () => void;
 }) {
   return (
-    <div data-testid="code-editor-preview" className="rounded-lg bg-[#14171d] border border-[#252b38] p-4 space-y-4">
-      <div className="space-y-1 border-b border-[#252b38] pb-3">
-        <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          Valid Unified Project · {project.scenes.length} Scenes · {project.duration.toFixed(1)}s
+    <div
+      data-testid="code-editor-preview"
+      className="rounded-xl bg-[#16201B] border border-[#26362E] p-4 space-y-4"
+    >
+      <div className="space-y-1 border-b border-[#26362E] pb-3">
+        <div className="flex items-center gap-1.5 text-[13px] text-[#8FBF9F] font-medium">
+          <CheckCircle2 className="w-4 h-4" />
+          Valid Project · {project.scenes.length} Scenes · {project.duration.toFixed(1)}s
         </div>
-        <h2 className="text-base font-bold text-[#f8fafc]">{project.name}</h2>
-        <div className="text-[11px] font-mono text-[#8b93a5] tabular-nums">
+        <h2 className="text-base font-bold text-[#EEF3EF]">{project.name}</h2>
+        <div className="text-[13px] font-mono text-[#9BB0A5] tabular-nums">
           {project.width}×{project.height} · {project.fps} FPS · {project.captions.length} captions
         </div>
       </div>
@@ -112,26 +128,26 @@ export function ParsedProjectPanel({
         <button
           type="button"
           onClick={onOpenAsNew}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold"
+          className="min-h-[44px] flex items-center gap-1.5 px-4 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] text-[13px] font-semibold transition active:scale-[0.98]"
         >
-          <PlusCircle className="w-3.5 h-3.5" />
-          Open as New Project
+          <PlusCircle className="w-4 h-4" />
+          Open as New
         </button>
         {hasActiveProject && (
           <>
             <button
               type="button"
               onClick={onAppend}
-              className="px-3 py-2 rounded bg-[#1e2533] hover:bg-[#293246] border border-[#2f394e] text-[#e6e9f0] text-xs font-medium"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#1E2B24] hover:bg-[#26362E] border border-[#26362E] text-[#EEF3EF] text-[13px] font-medium transition active:scale-[0.98]"
             >
-              Append to Active
+              Append
             </button>
             <button
               type="button"
               onClick={onRequestReplace}
-              className="flex items-center gap-1 px-3 py-2 rounded bg-[#2c1f1a] hover:bg-[#3d2821] border border-[#59362b] text-[#fdba74] text-xs font-medium"
+              className="min-h-[44px] flex items-center gap-1.5 px-3.5 rounded-xl bg-[#251717] hover:bg-[#311E1E] border border-[#D97777]/45 text-[#F4C4C4] text-[13px] font-medium transition active:scale-[0.98]"
             >
-              <Replace className="w-3.5 h-3.5" />
+              <Replace className="w-4 h-4 text-[#D97777]" />
               Replace Active
             </button>
           </>
@@ -140,21 +156,19 @@ export function ParsedProjectPanel({
 
       <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
         {project.scenes.map((scene, index) => (
-          <div key={scene.id + index} className="p-3 rounded bg-[#181c25] border border-[#262d3b] space-y-1">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#f1f5f9]">
+          <div key={scene.id + index} className="p-3 rounded-xl bg-[#0E1512] border border-[#26362E] space-y-1">
+            <div className="flex items-center justify-between text-[13px] gap-2">
+              <span className="font-semibold text-[#EEF3EF] truncate">
                 {index + 1}. {scene.name}
               </span>
-              <span className="font-mono text-[#94a3b8] tabular-nums">
-                {scene.duration}s · {scene.engine} · {scene.objects.length} obj
+              <span className="font-mono text-[#9BB0A5] tabular-nums shrink-0">
+                {scene.duration}s · {scene.engine}
               </span>
             </div>
-            <div className="text-[11px] text-[#8b93a5] flex flex-wrap gap-2">
-              <span>BG {scene.backgroundColor}</span>
+            <div className="text-[13px] text-[#9BB0A5] flex flex-wrap gap-2">
+              <span>{scene.objects.length} layers</span>
               <span aria-hidden="true">·</span>
               <span>Camera: {scene.camera.movement}</span>
-              <span aria-hidden="true">·</span>
-              <span>Transition: {scene.transitionIn.type}</span>
             </div>
           </div>
         ))}
@@ -177,21 +191,25 @@ export function ConfirmReplaceDialog({
   if (!activeProject || !parsedProject) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-lg bg-[#14171d] border border-[#2a3140] p-5 space-y-4">
-        <h2 className="text-base font-semibold text-white">Replace Scenes in Active Project?</h2>
-        <p className="text-xs text-[#9aa3b5]">
+    <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <div className="w-full max-w-sm rounded-xl bg-[#16201B] border border-[#26362E] p-5 space-y-4">
+        <h2 className="text-base font-semibold text-[#EEF3EF]">Replace Active Scenes?</h2>
+        <p className="text-[13px] text-[#9BB0A5] leading-relaxed">
           This replaces all {activeProject.scenes.length} scene(s) in &ldquo;{activeProject.name}&rdquo; with{' '}
-          {parsedProject.scenes.length} scene(s) from the Code Editor. You can undo this change in the Video Editor.
+          {parsedProject.scenes.length} scene(s) from the Code Editor.
         </p>
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className="px-3 py-1.5 rounded bg-[#1d222d] text-xs text-[#cbd5e1]">
+        <div className="flex justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-[44px] px-4 rounded-xl bg-[#1E2B24] hover:bg-[#26362E] text-[13px] text-[#EEF3EF]"
+          >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="px-3.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white"
+            className="min-h-[44px] px-4 rounded-xl bg-[#D97777] hover:bg-[#E28888] text-[13px] font-semibold text-[#0E1512]"
           >
             Confirm Replace
           </button>
@@ -203,9 +221,9 @@ export function ConfirmReplaceDialog({
 
 export function PseudocodeCommandReference() {
   return (
-    <details className="rounded bg-[#14171d] border border-[#252b38] px-3.5 py-2.5 text-xs text-[#9aa3b5]">
-      <summary className="cursor-pointer font-medium text-[#cbd5e1]">Pseudocode Command Reference</summary>
-      <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px] text-[#94a3b8]">
+    <details className="rounded-xl bg-[#16201B] border border-[#26362E] px-4 py-3 text-[13px] text-[#9BB0A5]">
+      <summary className="cursor-pointer font-medium text-[#EEF3EF]">Pseudocode Command Reference</summary>
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[12px] text-[#9BB0A5]">
         <div>PROJECT &quot;Title&quot;</div>
         <div>FORMAT 9:16 | 16:9 | 1:1</div>
         <div>FPS 24 | 30 | 60</div>

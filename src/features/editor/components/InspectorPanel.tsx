@@ -1,14 +1,10 @@
 import { Copy, KeyRound, Trash2 } from 'lucide-react';
+import { useStudioStore } from '../../../shared/store/studioStore';
+import type { EasingType, KeyframeProperty, MotionPreset } from '../../../shared/types/project';
 import { AudioClipInspector } from './AudioClipInspector';
 import { InspectorObjectContent } from './InspectorObjectContent';
 import { ObjectKeyframeList } from './ObjectKeyframeList';
 import { SceneSettingsPanel } from './SceneSettingsPanel';
-import { useStudioStore } from '../../../shared/store/studioStore';
-import type {
-  EasingType,
-  KeyframeProperty,
-  MotionPreset,
-} from '../../../shared/types/project';
 
 export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
   const project = useStudioStore((s) => s.projects.find((p) => p.projectId === s.activeProjectId) ?? null);
@@ -47,67 +43,65 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
 
   return (
     <aside
-      className={`${mobile ? 'w-full' : 'w-[296px]'} bg-[#14171d] border-l border-[#252a36] overflow-y-auto p-3 space-y-4 shrink-0`}
+      className={`${mobile ? 'w-full h-full' : 'w-[304px]'} bg-[#16201B] border-l border-[#26362E] overflow-y-auto p-4 space-y-4 shrink-0`}
     >
-      {/* Audio Clip Inspector */}
       {selectedAudio && (
         <AudioClipInspector audioClip={selectedAudio} onUpdate={upsertAudioClip} onDelete={deleteAudioClip} />
       )}
 
-      {/* Selected Layer / Object Inspector */}
       {selectedObj && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between border-b border-[#252b38] pb-2">
-            <h2 className="text-xs font-semibold text-[#f1f5f9] truncate pr-2">{selectedObj.name}</h2>
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between border-b border-[#26362E] pb-2.5">
+            <h2 className="text-[13px] font-semibold text-[#EEF3EF] truncate pr-2">{selectedObj.name}</h2>
             <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => duplicateObject(scene.id, selectedObj.id)}
                 aria-label="Duplicate object"
-                className="p-1 rounded text-[#8b93a5] hover:text-white hover:bg-[#1e2430]"
+                className="min-h-[36px] min-w-[36px] rounded-lg flex items-center justify-center text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24] transition"
               >
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => deleteObject(scene.id, selectedObj.id)}
                 aria-label="Delete object"
-                className="p-1 rounded text-[#8b93a5] hover:text-red-400 hover:bg-[#1e2430]"
+                className="min-h-[36px] min-w-[36px] rounded-lg flex items-center justify-center text-[#9BB0A5] hover:text-[#D97777] hover:bg-[#251717] transition"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           </div>
 
           <InspectorObjectContent sceneId={scene.id} object={selectedObj} />
 
-          {/* Transform Controls (Position, Rotation, Scale, Opacity) */}
-          <div className="space-y-2 pt-1 border-t border-[#222836]">
+          {/* Transform Controls */}
+          <div className="space-y-3 pt-2 border-t border-[#26362E]">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#cbd5e1]">
-                Transform {selectedObj.kind === 'model3d' ? '(3D World Units)' : '(% Canvas)'}
+              <span className="text-[13px] font-semibold text-[#EEF3EF]">
+                Transform {selectedObj.kind === 'model3d' ? '(3D)' : '(%)'}
               </span>
               <button
                 type="button"
                 onClick={() => recordObjectKeyframe('opacity', selectedObj.opacity)}
                 title="Add opacity keyframe at current playhead"
-                className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#232a3a] hover:bg-[#2f3950] text-[10px] text-[#fbbf24]"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1E2B24] hover:bg-[#26362E] border border-[#26362E] text-[13px] text-[#C4B68C] transition"
               >
-                <KeyRound className="w-3 h-3" />
+                <KeyRound className="w-3.5 h-3.5" />
                 Keyframe
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-2">
               {(['x', 'y', 'z'] as const).map((axis) => (
-                <label key={axis} className="space-y-0.5">
+                <label key={axis} className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-[#8b93a5] uppercase">Pos {axis}</span>
+                    <span className="text-[13px] text-[#9BB0A5] uppercase">{axis}</span>
                     <button
                       type="button"
                       onClick={() => recordObjectKeyframe(axis, selectedObj[axis])}
                       title={`Keyframe ${axis.toUpperCase()}`}
-                      className="text-[10px] text-[#d97706] hover:text-[#fbbf24]"
+                      className="text-[13px] text-[#C4B68C] hover:text-[#EEF3EF]"
                     >
                       ◆
                     </button>
@@ -117,13 +111,13 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                     step={selectedObj.kind === 'model3d' ? 0.1 : 1}
                     value={selectedObj[axis]}
                     onChange={(e) => updateObject(scene.id, selectedObj.id, { [axis]: Number(e.target.value) || 0 })}
-                    className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 font-mono text-xs"
+                    className="w-full min-h-[38px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2 font-mono text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
                   />
                 </label>
               ))}
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-2">
               {(
                 [
                   ['rotationX', 'Rot X'],
@@ -131,14 +125,14 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                   ['rotationZ', 'Rot Z'],
                 ] as const
               ).map(([prop, label]) => (
-                <label key={prop} className="space-y-0.5">
+                <label key={prop} className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-[#8b93a5]">{label}</span>
+                    <span className="text-[13px] text-[#9BB0A5]">{label}</span>
                     <button
                       type="button"
                       onClick={() => recordObjectKeyframe(prop, selectedObj[prop])}
                       title={`Keyframe ${label}`}
-                      className="text-[10px] text-[#d97706] hover:text-[#fbbf24]"
+                      className="text-[13px] text-[#C4B68C] hover:text-[#EEF3EF]"
                     >
                       ◆
                     </button>
@@ -148,20 +142,20 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                     step={5}
                     value={selectedObj[prop]}
                     onChange={(e) => updateObject(scene.id, selectedObj.id, { [prop]: Number(e.target.value) || 0 })}
-                    className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 font-mono text-xs"
+                    className="w-full min-h-[38px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2 font-mono text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
                   />
                 </label>
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-0.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-[#8b93a5]">Scale</span>
+                  <span className="text-[13px] text-[#9BB0A5]">Scale</span>
                   <button
                     type="button"
                     onClick={() => recordObjectKeyframe('scale', selectedObj.scaleX)}
-                    className="text-[10px] text-[#d97706] hover:text-[#fbbf24]"
+                    className="text-[13px] text-[#C4B68C] hover:text-[#EEF3EF]"
                   >
                     ◆
                   </button>
@@ -176,26 +170,26 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                     const s = Math.max(0.1, Number(e.target.value) || 1);
                     updateObject(scene.id, selectedObj.id, { scaleX: s, scaleY: s, scaleZ: s });
                   }}
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
+                  className="w-full min-h-[38px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2.5 font-mono text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
                 />
               </label>
 
-              <label className="space-y-0.5">
-                <span className="text-[11px] text-[#8b93a5]">Color</span>
-                <div className="flex items-center gap-1.5">
+              <label className="space-y-1">
+                <span className="text-[13px] text-[#9BB0A5]">Color</span>
+                <div className="flex items-center gap-2 min-h-[38px]">
                   <input
                     type="color"
                     value={selectedObj.color}
                     onChange={(e) => updateObject(scene.id, selectedObj.id, { color: e.target.value })}
-                    className="h-7 w-9 bg-transparent border border-[#2a3140] rounded cursor-pointer"
+                    className="h-8 w-10 bg-transparent border border-[#26362E] rounded-lg cursor-pointer"
                   />
-                  <span className="font-mono text-[11px] text-[#9aa3b5]">{selectedObj.color}</span>
+                  <span className="font-mono text-[13px] text-[#9BB0A5]">{selectedObj.color}</span>
                 </div>
               </label>
             </div>
 
             <label className="block space-y-1">
-              <div className="flex justify-between text-[11px] text-[#8b93a5]">
+              <div className="flex justify-between text-[13px] text-[#9BB0A5]">
                 <span>Opacity</span>
                 <span className="font-mono">{Math.round(selectedObj.opacity * 100)}%</span>
               </div>
@@ -206,13 +200,13 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                 step={0.02}
                 value={selectedObj.opacity}
                 onChange={(e) => updateObject(scene.id, selectedObj.id, { opacity: Number(e.target.value) })}
-                className="w-full accent-[#3b82f6]"
+                className="w-full accent-[#8FBF9F]"
               />
             </label>
 
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-0.5">
-                <span className="text-[11px] text-[#8b93a5]">Start (s)</span>
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="space-y-1">
+                <span className="text-[13px] text-[#9BB0A5]">Start (s)</span>
                 <input
                   type="number"
                   step={0.1}
@@ -220,11 +214,11 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                   max={scene.duration}
                   value={selectedObj.start}
                   onChange={(e) => updateObject(scene.id, selectedObj.id, { start: Number(e.target.value) || 0 })}
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
+                  className="w-full min-h-[38px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2.5 font-mono text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
                 />
               </label>
-              <label className="space-y-0.5">
-                <span className="text-[11px] text-[#8b93a5]">Duration (s)</span>
+              <label className="space-y-1">
+                <span className="text-[13px] text-[#9BB0A5]">Duration (s)</span>
                 <input
                   type="number"
                   step={0.1}
@@ -232,17 +226,17 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                   max={scene.duration}
                   value={selectedObj.duration}
                   onChange={(e) => updateObject(scene.id, selectedObj.id, { duration: Number(e.target.value) || 1 })}
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
+                  className="w-full min-h-[38px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2.5 font-mono text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
                 />
               </label>
             </div>
 
             <label className="block space-y-1">
-              <span className="text-[11px] text-[#8b93a5]">Motion Animation Preset</span>
+              <span className="text-[13px] text-[#9BB0A5]">Motion Preset</span>
               <select
                 value={selectedObj.motionPreset}
                 onChange={(e) => updateObject(scene.id, selectedObj.id, { motionPreset: e.target.value as MotionPreset })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 text-xs"
+                className="w-full min-h-[40px] bg-[#0E1512] border border-[#26362E] rounded-xl px-2.5 text-[13px] text-[#EEF3EF] focus:outline-none focus:border-[#8FBF9F]"
               >
                 <option value="none">None</option>
                 <option value="fade">Fade In/Out</option>
@@ -258,12 +252,11 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
             </label>
           </div>
 
-          {/* 3D Material & Auto-Rotate Controls */}
           {selectedObj.kind === 'model3d' && (
-            <div className="space-y-2 pt-2 border-t border-[#222836]">
-              <h3 className="text-[11px] font-semibold text-[#cbd5e1]">3D Material &amp; Motion</h3>
-              <label className="block space-y-0.5">
-                <div className="flex justify-between text-[11px] text-[#8b93a5]">
+            <div className="space-y-2.5 pt-3 border-t border-[#26362E]">
+              <h3 className="text-[13px] font-semibold text-[#EEF3EF]">3D Material &amp; Motion</h3>
+              <label className="block space-y-1">
+                <div className="flex justify-between text-[13px] text-[#9BB0A5]">
                   <span>Roughness</span>
                   <span className="font-mono">{selectedObj.roughness.toFixed(2)}</span>
                 </div>
@@ -274,11 +267,11 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                   step={0.05}
                   value={selectedObj.roughness}
                   onChange={(e) => updateObject(scene.id, selectedObj.id, { roughness: Number(e.target.value) })}
-                  className="w-full accent-[#3b82f6]"
+                  className="w-full accent-[#8FBF9F]"
                 />
               </label>
-              <label className="block space-y-0.5">
-                <div className="flex justify-between text-[11px] text-[#8b93a5]">
+              <label className="block space-y-1">
+                <div className="flex justify-between text-[13px] text-[#9BB0A5]">
                   <span>Metalness</span>
                   <span className="font-mono">{selectedObj.metalness.toFixed(2)}</span>
                 </div>
@@ -289,11 +282,11 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                   step={0.05}
                   value={selectedObj.metalness}
                   onChange={(e) => updateObject(scene.id, selectedObj.id, { metalness: Number(e.target.value) })}
-                  className="w-full accent-[#3b82f6]"
+                  className="w-full accent-[#8FBF9F]"
                 />
               </label>
-              <label className="block space-y-0.5">
-                <div className="flex justify-between text-[11px] text-[#8b93a5]">
+              <label className="block space-y-1">
+                <div className="flex justify-between text-[13px] text-[#9BB0A5]">
                   <span>Auto-Rotate (°/sec)</span>
                   <span className="font-mono">{selectedObj.autoRotateSpeed}°</span>
                 </div>
@@ -304,25 +297,22 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
                   step={2}
                   value={selectedObj.autoRotateSpeed}
                   onChange={(e) => updateObject(scene.id, selectedObj.id, { autoRotateSpeed: Number(e.target.value) })}
-                  className="w-full accent-[#3b82f6]"
+                  className="w-full accent-[#8FBF9F]"
                 />
               </label>
-              <label className="flex items-center gap-2 text-xs text-[#cbd5e1]">
+              <label className="flex items-center gap-2 text-[13px] text-[#EEF3EF]">
                 <input
                   type="checkbox"
                   checked={Boolean(selectedObj.wireframe)}
                   onChange={(e) => updateObject(scene.id, selectedObj.id, { wireframe: e.target.checked })}
+                  className="accent-[#8FBF9F]"
                 />
                 Wireframe Overlay
               </label>
             </div>
           )}
 
-          <ObjectKeyframeList
-            sceneId={scene.id}
-            objectId={selectedObj.id}
-            keyframes={selectedObj.keyframes}
-          />
+          <ObjectKeyframeList sceneId={scene.id} objectId={selectedObj.id} keyframes={selectedObj.keyframes} />
         </div>
       )}
 

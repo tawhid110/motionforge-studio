@@ -91,13 +91,24 @@ export class ProjectCompositor {
     }
 
     if (!slice) {
-      ctx.fillStyle = '#0e1014';
+      ctx.fillStyle = '#0E1512';
       ctx.fillRect(0, 0, w, h);
       return;
     }
 
     const hiddenTracks = new Set(project.tracks.filter((t) => t.hidden).map((t) => t.id));
     const { scene, prevScene, localTime, transitionProgress } = slice;
+    const shouldBurnCaptions = options.burnInCaptions ?? project.captionStyle.enabled;
+    const captionSafeBottomY = shouldBurnCaptions
+      ? this.renderer2d.computeCaptionSafeBottomY(
+          this.bufferCtx,
+          project.captions,
+          project.captionStyle,
+          globalTimeSec,
+          w,
+          h,
+        )
+      : undefined;
 
     await this.renderSingleSceneToCtx(
       this.bufferCtx,
@@ -108,11 +119,12 @@ export class ProjectCompositor {
       hiddenTracks,
       options.selectedObjectId,
       options.showSelectionBox,
+      captionSafeBottomY,
     );
 
     // Apply scene transition into targetCanvas
     ctx.save();
-    ctx.fillStyle = '#0a0c10';
+    ctx.fillStyle = '#0A100D';
     ctx.fillRect(0, 0, w, h);
 
     const t = interpolateRange(transitionProgress, [0, 1], [0, 1], 'ease_in_out');
@@ -129,6 +141,7 @@ export class ProjectCompositor {
           hiddenTracks,
           null,
           false,
+          captionSafeBottomY,
         );
         ctx.drawImage(this.prevBufferCanvas, 0, 0);
       }
@@ -162,7 +175,6 @@ export class ProjectCompositor {
     ctx.restore();
 
     // Captions overlay
-    const shouldBurnCaptions = options.burnInCaptions ?? project.captionStyle.enabled;
     if (shouldBurnCaptions) {
       this.renderer2d.renderCaptionOverlay(ctx, project.captions, project.captionStyle, globalTimeSec, w, h);
     }
@@ -177,6 +189,7 @@ export class ProjectCompositor {
     hiddenTracks: Set<string>,
     selectedObjectId?: string | null,
     showSelectionBox = false,
+    captionSafeBottomY?: number,
   ): Promise<void> {
     this.renderer2d.renderSceneBackground(ctx, scene, w, h);
 
@@ -209,6 +222,7 @@ export class ProjectCompositor {
       hiddenTracks,
       selectedObjectId,
       showSelectionBox,
+      captionSafeBottomY,
     );
   }
 

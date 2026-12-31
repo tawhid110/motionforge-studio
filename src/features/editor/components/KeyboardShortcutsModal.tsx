@@ -20,12 +20,12 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
         aria-labelledby="shortcuts-modal-title"
         data-testid="shortcuts-modal"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-lg bg-[#14171d] border border-[#2a3140] overflow-hidden shadow-2xl"
+        className="w-full max-w-md rounded-xl bg-[#16201B] border border-[#26362E] overflow-hidden shadow-2xl"
       >
-        <div className="px-4 py-3 border-b border-[#252b38] flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-[#26362E] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Keyboard className="w-4 h-4 text-[#38bdf8]" />
-            <h2 id="shortcuts-modal-title" className="text-sm font-semibold text-white">
+            <Keyboard className="w-4 h-4 text-[#8FBF9F]" />
+            <h2 id="shortcuts-modal-title" className="text-sm font-semibold text-[#EEF3EF]">
               Keyboard Shortcuts
             </h2>
           </div>
@@ -33,27 +33,27 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
             type="button"
             onClick={onClose}
             aria-label="Close keyboard shortcuts"
-            className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#1f2533]"
+            className="min-h-[44px] min-w-[44px] -mr-2 rounded-xl flex items-center justify-center text-[#9BB0A5] hover:text-[#EEF3EF] hover:bg-[#1E2B24]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 divide-y divide-[#1f2533]">
+        <div className="p-4 divide-y divide-[#26362E]">
           {STUDIO_SHORTCUTS_LIST.map((item) => (
             <div
               key={item.label}
-              className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4 text-xs"
+              className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4 text-[13px]"
             >
               <div>
-                <div className="text-[#e6e9f0] font-medium">{item.label}</div>
-                <div className="text-[11px] text-[#7c8599]">{item.scope}</div>
+                <div className="text-[#EEF3EF] font-medium">{item.label}</div>
+                <div className="text-[13px] text-[#9BB0A5]">{item.scope}</div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {item.keys.map((k) => (
                   <kbd
                     key={k}
-                    className="px-2 py-0.5 rounded bg-[#0e1014] border border-[#2f384c] font-mono text-[11px] text-[#cbd5e1]"
+                    className="px-2 py-0.5 rounded-lg bg-[#0E1512] border border-[#26362E] font-mono text-[13px] text-[#EEF3EF]"
                   >
                     {k}
                   </kbd>
@@ -63,12 +63,12 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
           ))}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-[#252b38] bg-[#11141a] flex items-center justify-between text-[11px] text-[#8b93a5]">
-          <span>Press ? anytime to toggle this reference.</span>
+        <div className="px-4 py-3 border-t border-[#26362E] bg-[#0E1512] flex items-center justify-between gap-2 text-[13px] text-[#9BB0A5]">
+          <span>Press ? anytime to toggle.</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1 rounded bg-[#1d222d] hover:bg-[#262d3c] text-[#e6e9f0] font-medium"
+            className="min-h-[44px] px-4 rounded-xl bg-[#8FBF9F] hover:bg-[#9FCBAE] text-[#0E1512] font-semibold transition active:scale-[0.98]"
           >
             Done
           </button>

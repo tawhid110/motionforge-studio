@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { evaluateKeyframes, evaluateObjectAtTime, interpolateRange } from '../animation/interpolation';
 import type { Model3DSceneObject, Scene } from '../types/project';
+import { computePortraitCameraAdjustment } from './portraitLayout';
 import { createStudioBackdrop, createStudioLighting } from './studioEnvironment';
 import { buildSceneModel, detectSoftwareWebGL } from './threeModelLoader';
 import type { SceneRenderer } from './types';
@@ -93,7 +94,13 @@ export class ThreeSceneRenderer implements SceneRenderer {
     this.perspectiveCam.aspect = aspect;
     this.perspectiveCam.updateProjectionMatrix();
 
-    const frustumSize = 5.5;
+    const { orthoFrustumScale } = computePortraitCameraAdjustment(
+      [0, 0, 1],
+      [0, 0, 0],
+      this.width,
+      this.height,
+    );
+    const frustumSize = 5.5 * orthoFrustumScale;
     this.orthoCam.left = (-frustumSize * aspect) / 2;
     this.orthoCam.right = (frustumSize * aspect) / 2;
     this.orthoCam.top = frustumSize / 2;
@@ -238,6 +245,14 @@ export class ThreeSceneRenderer implements SceneRenderer {
       cy = r * Math.sin(pitch);
       cz = r * Math.cos(pitch) * Math.cos(yaw);
     }
+
+    const portraitAdjusted = computePortraitCameraAdjustment(
+      [cx, cy, cz],
+      camCfg.target,
+      this.width,
+      this.height,
+    );
+    [cx, cy, cz] = portraitAdjusted.position;
 
     if (camCfg.type === 'orthographic') {
       this.orthoCam.position.set(cx, cy, cz);

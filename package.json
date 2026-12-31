@@ -8,6 +8,7 @@
     "start": "node server.ts",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "tsx --test src/features/aiGenerator/*.test.ts src/features/codeEditor/*.test.ts src/features/editor/*.test.ts src/features/renderQueue/*.test.ts src/features/templates/*.test.ts src/shared/animation/*.test.ts src/shared/captions/*.test.ts src/shared/storage/*.test.ts src/shared/store/*.test.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },

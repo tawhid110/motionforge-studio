@@ -1,13 +1,19 @@
-const CACHE_NAME = 'motionforge-studio-v2';
-const CORE_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'motionforge-studio-v3';
+const BUILD_ASSETS = [];
+const CORE_SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.svg',
+  ...BUILD_ASSETS,
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_SHELL))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting()),
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_SHELL);
+      await self.skipWaiting();
+    }),
   );
 });
 

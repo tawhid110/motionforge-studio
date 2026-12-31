@@ -31,14 +31,18 @@
 
 ## Milestone 2: Static GitHub Pages Mode, Offline PWA & CI/CD
 
-- [ ] Update `vite.config.ts` so `base` uses `process.env.VITE_BASE_PATH || './'` in production and `'/'` in dev.
-- [ ] Audit all `/api/ai/*` calls so static hosting (no Express backend, 404 or network error) degrades silently to local-only mode with zero console errors or unhandled rejections.
-- [ ] Add a clean `manifest.webmanifest` and production-only Service Worker (`public/sw.js` or Vite PWA precache) so the static app supports cold-boot offline reloads.
-- [ ] Add `.github/workflows/ci.yml` (runs `npm ci`, `npm run lint`, unit tests, `npm run build` on push/PR to `main`) and `.github/workflows/deploy-pages.yml` (builds with `VITE_BASE_PATH=/motionforge-studio/` and deploys `dist/` via official GitHub Pages actions).
+- [x] Update `vite.config.ts` so `base` uses `process.env.VITE_BASE_PATH || './'` in production and `'/'` in dev.
+- [x] Audit all `/api/ai/*` calls so static hosting (no Express backend, 404 or network error) degrades silently to local-only mode with zero console errors or unhandled rejections.
+- [x] Add a clean `manifest.webmanifest` and production-only Service Worker (`public/sw.js` or Vite PWA precache) so the static app supports cold-boot offline reloads.
+- [x] Add `.github/workflows/ci.yml` (runs `npm ci`, `npm run lint`, unit tests, `npm run build` on push/PR to `main`) and `.github/workflows/deploy-pages.yml` (builds with `VITE_BASE_PATH=/motionforge-studio/` and deploys `dist/` via official GitHub Pages actions).
 
 ### Milestone 2 Verification
 
-Pending.
+- `npm ci`: passed; npm reported pre-existing deprecation and install-script approval warnings.
+- `npm run lint`: passed.
+- `npm test`: 37 passed, 0 failed.
+- Root and GitHub Pages builds: passed with 0 build warnings.
+- GitHub Pages build produced a relative-base bundle and precached all 26 generated JS/CSS assets in the production service worker.
 
 ## Milestone 3: Client-Side MP4 (H.264) Export & Aspect-Ratio Presets
 

@@ -5,7 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(({command}) => {
-  const base = process.env.VITE_BASE_PATH || (command === 'build' ? './' : '/');
+  const base = command === 'build' ? process.env.VITE_BASE_PATH || './' : '/';
   const projectRoot = import.meta.dirname;
   return {
     base,
@@ -28,6 +28,31 @@ export default defineConfig(({command}) => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+        },
+      },
+      {
+        name: 'inject-pwa-precache-assets',
+        apply: 'build',
+        closeBundle(): void {
+          const distDir = path.resolve(projectRoot, 'dist');
+          const serviceWorkerPath = path.resolve(distDir, 'sw.js');
+          const bundledAssetsPath = path.resolve(distDir, 'assets');
+          if (!fs.existsSync(serviceWorkerPath) || !fs.existsSync(bundledAssetsPath)) {
+            throw new Error('Could not generate the offline precache list: expected build output is missing.');
+          }
+          const bundledAssets = fs
+            .readdirSync(bundledAssetsPath, {withFileTypes: true})
+            .filter((entry) => entry.isFile() && /\.(?:css|js)$/.test(entry.name))
+            .map((entry) => `./assets/${entry.name}`);
+          const source = fs.readFileSync(serviceWorkerPath, 'utf8');
+          const marker = 'const BUILD_ASSETS = [];';
+          if (!source.includes(marker)) {
+            throw new Error('Could not inject the offline precache list into public/sw.js.');
+          }
+          fs.writeFileSync(
+            serviceWorkerPath,
+            source.replace(marker, `const BUILD_ASSETS = ${JSON.stringify(bundledAssets)};`),
+          );
         },
       },
     ],

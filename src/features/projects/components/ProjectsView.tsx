@@ -1,22 +1,18 @@
 import {
   Code2,
-  Copy,
-  Download,
   Film,
   FolderUp,
   LayoutTemplate,
-  Pencil,
   Play,
   Plus,
-  Share2,
-  Trash2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { ASPECT_PRESETS, VISUAL_STYLE_PRESETS } from '../../../shared/presets/stylePresets';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type { Project, StylePresetId } from '../../../shared/types/project';
 import { decodeProjectShare, encodeProjectShare } from '../shareProject';
 import { INSTANT_SHOWCASE_TEMPLATES } from '../../templates/showcaseTemplates';
+import { CreateProjectModal } from './CreateProjectModal';
+import { ProjectCard } from './ProjectCard';
 
 export function ProjectsView() {
   const projects = useStudioStore((s) => s.projects);
@@ -274,229 +270,48 @@ export function ProjectsView() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {projects.map((proj) => {
-              const isPortrait = proj.height > proj.width;
-              const isSquare = proj.width === proj.height;
-              const ratioText = isSquare ? '1:1' : isPortrait ? '9:16' : '16:9';
-
-              return (
-                <article
-                  key={proj.projectId}
-                  className="rounded-lg bg-[#14171d] border border-[#252a36] hover:border-[#394256] transition-colors flex flex-col overflow-hidden"
-                >
-                  {/* Visual Thumbnail Preview */}
-                  <button
-                    type="button"
-                    onClick={() => openProject(proj.projectId)}
-                    className="h-36 w-full bg-[#0c0e13] border-b border-[#222732] relative flex flex-col items-center justify-center p-4 text-center group"
-                  >
-                    <div
-                      className="border border-[#2d3648] rounded bg-[#151a24] flex flex-col items-center justify-center px-3 py-2 transition-transform group-hover:scale-[1.03]"
-                      style={{
-                        width: isPortrait ? '64px' : isSquare ? '96px' : '148px',
-                        height: isPortrait ? '104px' : isSquare ? '96px' : '86px',
-                      }}
-                    >
-                      <span
-                        className="w-6 h-1 rounded-full mb-2"
-                        style={{ backgroundColor: proj.thumbnailAccent || '#3b82f6' }}
-                      />
-                      <span className="text-[10px] font-semibold text-[#e2e8f0] line-clamp-2 leading-tight">
-                        {proj.scenes[0]?.name || proj.name}
-                      </span>
-                    </div>
-                    <span className="mt-2 text-[11px] text-[#8b93a5]">{proj.thumbnailLabel}</span>
-                  </button>
-
-                  {/* Project Details & Actions */}
-                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      {renamingId === proj.projectId ? (
-                        <input
-                          value={renameDraft}
-                          onChange={(e) => setRenameDraft(e.target.value)}
-                          onBlur={() => {
-                            if (renameDraft.trim()) void renameProject(proj.projectId, renameDraft.trim());
-                            setRenamingId(null);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              if (renameDraft.trim()) void renameProject(proj.projectId, renameDraft.trim());
-                              setRenamingId(null);
-                            }
-                            if (e.key === 'Escape') setRenamingId(null);
-                          }}
-                          autoFocus
-                          aria-label="Rename project"
-                          className="w-full bg-[#0e1014] border border-[#3b82f6] rounded px-2 py-0.5 text-sm font-semibold text-white focus:outline-none"
-                        />
-                      ) : (
-                        <h2 className="text-sm font-semibold text-[#f8fafc] truncate">{proj.name}</h2>
-                      )}
-                      <div className="mt-1 text-xs text-[#8b93a5] flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
-                        <span>{ratioText}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{proj.width}×{proj.height}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{proj.duration.toFixed(1)}s</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{proj.scenes.length} scenes</span>
-                      </div>
-                      <div className="mt-1 text-[11px] text-[#6b7487]">
-                        Modified {formatDate(proj.updatedAt)}
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[#222732] flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openProject(proj.projectId)}
-                        className="px-3 py-1.5 rounded bg-[#222a3a] hover:bg-[#2c364b] text-xs font-semibold text-[#f1f5f9] transition-colors"
-                      >
-                        Open Editor
-                      </button>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => void handleShareProject(proj)}
-                          aria-label={`Copy share link for ${proj.name}`}
-                          title="Share Project Link"
-                          className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
-                        >
-                          <Share2 className="w-3.5 h-3.5" />
-                          <span className="ml-1 text-[11px]">Share</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRenamingId(proj.projectId);
-                            setRenameDraft(proj.name);
-                          }}
-                          aria-label={`Rename ${proj.name}`}
-                          title="Rename project"
-                          className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void duplicateProject(proj.projectId)}
-                          aria-label={`Duplicate ${proj.name}`}
-                          title="Duplicate project"
-                          className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleExportBackup(proj)}
-                          aria-label={`Export backup for ${proj.name}`}
-                          title="Export JSON backup"
-                          className="p-1.5 rounded text-[#8b93a5] hover:text-white hover:bg-[#202634]"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteProject(proj)}
-                          aria-label={`Delete ${proj.name}`}
-                          title="Delete project"
-                          className="p-1.5 rounded text-[#8b93a5] hover:text-red-400 hover:bg-[#202634]"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+            {projects.map((proj) => (
+              <ProjectCard
+                key={proj.projectId}
+                project={proj}
+                isRenaming={renamingId === proj.projectId}
+                renameDraft={renameDraft}
+                formattedUpdatedAt={formatDate(proj.updatedAt)}
+                onRenameDraftChange={setRenameDraft}
+                onOpen={() => openProject(proj.projectId)}
+                onShare={() => void handleShareProject(proj)}
+                onBeginRename={() => {
+                  setRenamingId(proj.projectId);
+                  setRenameDraft(proj.name);
+                }}
+                onCommitRename={() => {
+                  if (renameDraft.trim()) void renameProject(proj.projectId, renameDraft.trim());
+                  setRenamingId(null);
+                }}
+                onCancelRename={() => setRenamingId(null)}
+                onDuplicate={() => void duplicateProject(proj.projectId)}
+                onExport={() => handleExportBackup(proj)}
+                onDelete={() => setConfirmDeleteProject(proj)}
+              />
+            ))}
           </div>
         )}
       </div>
 
       {/* Create New Project Modal */}
       {createModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleCreateSubmit}
-            className="w-full max-w-md rounded-lg bg-[#14171d] border border-[#2a3140] p-5 space-y-4"
-          >
-            <h2 className="text-base font-semibold text-[#f8fafc]">Create New Project</h2>
-
-            <label className="block space-y-1 text-xs">
-              <span className="text-[#9aa3b5]">Project Name</span>
-              <input
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                required
-                className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-[#3b82f6]"
-              />
-            </label>
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <label className="space-y-1">
-                <span className="text-[#9aa3b5]">Resolution &amp; Aspect</span>
-                <select
-                  value={newAspect}
-                  onChange={(e) => setNewAspect(e.target.value)}
-                  className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-2.5 py-2 text-xs text-white"
-                >
-                  {ASPECT_PRESETS.map((p) => (
-                    <option key={p.id} value={`${p.width}x${p.height}`}>
-                      {p.name} ({p.ratioLabel})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="space-y-1">
-                <span className="text-[#9aa3b5]">Frame Rate</span>
-                <select
-                  value={newFps}
-                  onChange={(e) => setNewFps(Number(e.target.value) as 24 | 30 | 60)}
-                  className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-2.5 py-2 text-xs text-white"
-                >
-                  <option value={24}>24 FPS</option>
-                  <option value={30}>30 FPS</option>
-                  <option value={60}>60 FPS</option>
-                </select>
-              </label>
-            </div>
-
-            <label className="block space-y-1 text-xs">
-              <span className="text-[#9aa3b5]">Visual Style Preset</span>
-              <select
-                value={newStyle}
-                onChange={(e) => setNewStyle(e.target.value as StylePresetId)}
-                className="w-full bg-[#0e1014] border border-[#2d3546] rounded px-2.5 py-2 text-xs text-white"
-              >
-                {VISUAL_STYLE_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setCreateModalOpen(false)}
-                className="px-3.5 py-2 rounded bg-[#1d222d] hover:bg-[#262d3c] text-xs text-[#cbd5e1]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white"
-              >
-                Create Project
-              </button>
-            </div>
-          </form>
-        </div>
+        <CreateProjectModal
+          name={newName}
+          aspect={newAspect}
+          fps={newFps}
+          style={newStyle}
+          onNameChange={setNewName}
+          onAspectChange={setNewAspect}
+          onFpsChange={setNewFps}
+          onStyleChange={setNewStyle}
+          onClose={() => setCreateModalOpen(false)}
+          onSubmit={handleCreateSubmit}
+        />
       )}
 
       {/* Confirm Delete Modal */}

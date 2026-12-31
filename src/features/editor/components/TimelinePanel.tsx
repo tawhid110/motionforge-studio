@@ -1,19 +1,8 @@
-import {
-  ArrowDown,
-  ArrowUp,
-  Eye,
-  EyeOff,
-  Lock,
-  Magnet,
-  Unlock,
-  Volume2,
-  VolumeX,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type { SceneObject } from '../../../shared/types/project';
+import { TimelineToolbar } from './TimelineToolbar';
+import { TimelineTrackHeaders } from './TimelineTrackHeaders';
 
 interface DragOperation {
   kind: 'move_obj' | 'resize_obj' | 'move_audio' | 'resize_audio';
@@ -184,114 +173,16 @@ export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
     <div
       className={`${mobile ? 'h-full border-t-0' : 'h-[248px] border-t'} bg-[#12151b] border-[#252a36] flex flex-col shrink-0 select-none`}
     >
-      {/* Timeline Toolbar */}
-      <div className="h-8 px-3 bg-[#151921] border-b border-[#232936] flex items-center justify-between text-xs shrink-0">
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-[#e6e9f0]">Multitrack Timeline</span>
-          <span className="text-[11px] text-[#8b93a5] font-mono">
-            {project.scenes.length} scenes · {project.duration.toFixed(1)}s total
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleSnapToGrid}
-            className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition-colors ${
-              project.settings.snapToGrid
-                ? 'bg-[#1f293d] text-[#60a5fa]'
-                : 'text-[#8b93a5] hover:text-white'
-            }`}
-          >
-            <Magnet className="w-3 h-3" />
-            Snap {project.settings.snapToGrid ? 'On' : 'Off'}
-          </button>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setTimelineZoom(timelineZoom - 10)}
-              aria-label="Zoom out timeline"
-              className="p-1 rounded text-[#9aa3b5] hover:text-white hover:bg-[#222836]"
-            >
-              <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <span className="text-[11px] font-mono text-[#8b93a5] w-10 text-center">
-              {Math.round((timelineZoom / 44) * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={() => setTimelineZoom(timelineZoom + 10)}
-              aria-label="Zoom in timeline"
-              className="p-1 rounded text-[#9aa3b5] hover:text-white hover:bg-[#222836]"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
+      <TimelineToolbar
+        project={project}
+        timelineZoom={timelineZoom}
+        onToggleSnap={toggleSnapToGrid}
+        onZoomChange={setTimelineZoom}
+      />
 
       {/* Tracks + Scrollable Ruler/Lanes */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Track Headers Column */}
-        <div className="w-[214px] bg-[#14171e] border-r border-[#242a37] flex flex-col shrink-0 overflow-y-auto">
-          <div className="h-7 px-2.5 border-b border-[#222835] flex items-center text-[10px] font-medium text-[#8b93a5]">
-            SCENES &amp; TRACKS
-          </div>
-          <div className="h-8 px-2.5 border-b border-[#1f2430] flex items-center text-[11px] font-semibold text-[#cbd5e1]">
-            Scene Sequence
-          </div>
-          {sortedTracks.map((track, idx) => (
-            <div
-              key={track.id}
-              className="h-9 px-2 border-b border-[#1e232e] flex items-center justify-between gap-1 text-[11px]"
-            >
-              <span className="truncate text-[#cbd5e1] font-medium">{track.name}</span>
-              <div className="flex items-center gap-0.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => reorderTrack(track.id, 'up')}
-                  disabled={idx === 0}
-                  aria-label={`Move ${track.name} track up`}
-                  className="p-0.5 text-[#64748b] hover:text-white disabled:opacity-25"
-                >
-                  <ArrowUp className="w-3 h-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => reorderTrack(track.id, 'down')}
-                  disabled={idx === sortedTracks.length - 1}
-                  aria-label={`Move ${track.name} track down`}
-                  className="p-0.5 text-[#64748b] hover:text-white disabled:opacity-25"
-                >
-                  <ArrowDown className="w-3 h-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateTrack(track.id, { muted: !track.muted })}
-                  aria-label={track.muted ? `Unmute ${track.name}` : `Mute ${track.name}`}
-                  className={`p-0.5 ${track.muted ? 'text-amber-400' : 'text-[#64748b] hover:text-white'}`}
-                >
-                  {track.muted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateTrack(track.id, { hidden: !track.hidden })}
-                  aria-label={track.hidden ? `Show ${track.name}` : `Hide ${track.name}`}
-                  className={`p-0.5 ${track.hidden ? 'text-amber-400' : 'text-[#64748b] hover:text-white'}`}
-                >
-                  {track.hidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateTrack(track.id, { locked: !track.locked })}
-                  aria-label={track.locked ? `Unlock ${track.name}` : `Lock ${track.name}`}
-                  className={`p-0.5 ${track.locked ? 'text-amber-400' : 'text-[#64748b] hover:text-white'}`}
-                >
-                  {track.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+        <TimelineTrackHeaders tracks={sortedTracks} onReorder={reorderTrack} onUpdate={updateTrack} />
 
         {/* Scrollable Time Grid */}
         <div className="flex-1 overflow-auto relative">

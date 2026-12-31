@@ -1,15 +1,13 @@
-import { Copy, KeyRound, Plus, Trash2 } from 'lucide-react';
-import { VISUAL_STYLE_PRESETS } from '../../../shared/presets/stylePresets';
+import { Copy, KeyRound, Trash2 } from 'lucide-react';
+import { AudioClipInspector } from './AudioClipInspector';
+import { InspectorObjectContent } from './InspectorObjectContent';
+import { ObjectKeyframeList } from './ObjectKeyframeList';
+import { SceneSettingsPanel } from './SceneSettingsPanel';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type {
   EasingType,
   KeyframeProperty,
-  Light3DConfig,
   MotionPreset,
-  SceneEngine,
-  StylePresetId,
-  TextAnimationPreset,
-  TransitionType,
 } from '../../../shared/types/project';
 
 export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
@@ -19,14 +17,10 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
   const selectedAudioClipId = useStudioStore((s) => s.selectedAudioClipId);
   const currentTime = useStudioStore((s) => s.currentTime);
 
-  const updateScene = useStudioStore((s) => s.updateScene);
-  const updateCamera = useStudioStore((s) => s.updateCamera);
-  const updateLights = useStudioStore((s) => s.updateLights);
   const updateObject = useStudioStore((s) => s.updateObject);
   const deleteObject = useStudioStore((s) => s.deleteObject);
   const duplicateObject = useStudioStore((s) => s.duplicateObject);
   const addKeyframe = useStudioStore((s) => s.addKeyframe);
-  const removeKeyframe = useStudioStore((s) => s.removeKeyframe);
   const upsertAudioClip = useStudioStore((s) => s.upsertAudioClip);
   const deleteAudioClip = useStudioStore((s) => s.deleteAudioClip);
 
@@ -51,106 +45,13 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
     addKeyframe(scene.id, selectedObj.id, { time: clipTime, property, value, easing });
   };
 
-  const applyPresetToScene = (presetId: StylePresetId) => {
-    const preset = VISUAL_STYLE_PRESETS.find((p) => p.id === presetId);
-    if (!preset) return;
-    updateScene(scene.id, {
-      stylePresetId: presetId,
-      backgroundColor: preset.backgroundColor,
-      backgroundGradientTo: preset.backgroundGradientTo,
-      transitionIn: { ...scene.transitionIn, type: preset.defaultTransition },
-    });
-  };
-
   return (
     <aside
       className={`${mobile ? 'w-full' : 'w-[296px]'} bg-[#14171d] border-l border-[#252a36] overflow-y-auto p-3 space-y-4 shrink-0`}
     >
       {/* Audio Clip Inspector */}
       {selectedAudio && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between border-b border-[#252b38] pb-2">
-            <h2 className="text-xs font-semibold text-[#f1f5f9]">Audio Clip Properties</h2>
-            <button
-              type="button"
-              onClick={() => deleteAudioClip(selectedAudio.id)}
-              aria-label="Delete audio clip"
-              className="p-1 rounded text-[#8b93a5] hover:text-red-400 hover:bg-[#1e2430]"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <div className="text-xs text-[#cbd5e1] truncate">{selectedAudio.name}</div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <label className="space-y-1">
-              <span className="text-[11px] text-[#8b93a5]">Start (s)</span>
-              <input
-                type="number"
-                step={0.1}
-                min={0}
-                value={selectedAudio.start}
-                onChange={(e) => upsertAudioClip({ ...selectedAudio, start: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
-              />
-            </label>
-            <label className="space-y-1">
-              <span className="text-[11px] text-[#8b93a5]">Duration (s)</span>
-              <input
-                type="number"
-                step={0.1}
-                min={0.5}
-                value={selectedAudio.duration}
-                onChange={(e) => upsertAudioClip({ ...selectedAudio, duration: Math.max(0.5, Number(e.target.value) || 1) })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
-              />
-            </label>
-            <label className="space-y-1">
-              <span className="text-[11px] text-[#8b93a5]">Fade In (s)</span>
-              <input
-                type="number"
-                step={0.1}
-                min={0}
-                value={selectedAudio.fadeIn}
-                onChange={(e) => upsertAudioClip({ ...selectedAudio, fadeIn: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
-              />
-            </label>
-            <label className="space-y-1">
-              <span className="text-[11px] text-[#8b93a5]">Fade Out (s)</span>
-              <input
-                type="number"
-                step={0.1}
-                min={0}
-                value={selectedAudio.fadeOut}
-                onChange={(e) => upsertAudioClip({ ...selectedAudio, fadeOut: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
-              />
-            </label>
-          </div>
-          <label className="block space-y-1 text-xs">
-            <div className="flex justify-between text-[11px] text-[#8b93a5]">
-              <span>Volume</span>
-              <span className="font-mono">{Math.round(selectedAudio.volume * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1.5}
-              step={0.05}
-              value={selectedAudio.volume}
-              onChange={(e) => upsertAudioClip({ ...selectedAudio, volume: Number(e.target.value) })}
-              className="w-full accent-[#3b82f6]"
-            />
-          </label>
-          <label className="flex items-center gap-2 text-xs text-[#cbd5e1]">
-            <input
-              type="checkbox"
-              checked={selectedAudio.muted}
-              onChange={(e) => upsertAudioClip({ ...selectedAudio, muted: e.target.checked })}
-            />
-            Mute Clip
-          </label>
-        </div>
+        <AudioClipInspector audioClip={selectedAudio} onUpdate={upsertAudioClip} onDelete={deleteAudioClip} />
       )}
 
       {/* Selected Layer / Object Inspector */}
@@ -178,76 +79,7 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
             </div>
           </div>
 
-          {/* Text-Specific Controls */}
-          {selectedObj.kind === 'text' && (
-            <div className="space-y-2">
-              <label className="block space-y-1">
-                <span className="text-[11px] text-[#8b93a5]">Text Content</span>
-                <textarea
-                  rows={2}
-                  value={selectedObj.text}
-                  onChange={(e) => updateObject(scene.id, selectedObj.id, { text: e.target.value })}
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 text-xs text-[#f1f5f9] focus:outline-none focus:border-[#3b82f6]"
-                />
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="space-y-1">
-                  <span className="text-[11px] text-[#8b93a5]">Text Animation</span>
-                  <select
-                    value={selectedObj.textAnimation}
-                    onChange={(e) =>
-                      updateObject(scene.id, selectedObj.id, {
-                        textAnimation: e.target.value as TextAnimationPreset,
-                      })
-                    }
-                    className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
-                  >
-                    <option value="fade_in">Fade In</option>
-                    <option value="typewriter">Typewriter</option>
-                    <option value="word_reveal">Word Reveal</option>
-                    <option value="letter_reveal">Letter Reveal</option>
-                    <option value="pop_up">Pop Up</option>
-                    <option value="floating">Floating</option>
-                    <option value="tracking">Tracking</option>
-                    <option value="highlight">Highlight Keywords</option>
-                  </select>
-                </label>
-                <label className="space-y-1">
-                  <span className="text-[11px] text-[#8b93a5]">Font Size</span>
-                  <input
-                    type="number"
-                    min={16}
-                    max={160}
-                    value={selectedObj.fontSize}
-                    onChange={(e) => updateObject(scene.id, selectedObj.id, { fontSize: Number(e.target.value) || 48 })}
-                    className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
-                  />
-                </label>
-              </div>
-            </div>
-          )}
-
-          {/* Educational-Specific Controls */}
-          {selectedObj.kind === 'educational' && (
-            <div className="space-y-2">
-              <label className="block space-y-1">
-                <span className="text-[11px] text-[#8b93a5]">Title</span>
-                <input
-                  value={selectedObj.title}
-                  onChange={(e) => updateObject(scene.id, selectedObj.id, { title: e.target.value })}
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 text-xs"
-                />
-              </label>
-              <label className="block space-y-1">
-                <span className="text-[11px] text-[#8b93a5]">Subtitle</span>
-                <input
-                  value={selectedObj.subtitle ?? ''}
-                  onChange={(e) => updateObject(scene.id, selectedObj.id, { subtitle: e.target.value })}
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 text-xs"
-                />
-              </label>
-            </div>
-          )}
+          <InspectorObjectContent sceneId={scene.id} object={selectedObj} />
 
           {/* Transform Controls (Position, Rotation, Scale, Opacity) */}
           <div className="space-y-2 pt-1 border-t border-[#222836]">
@@ -486,252 +318,15 @@ export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
             </div>
           )}
 
-          {/* Active Keyframes List */}
-          {selectedObj.keyframes.length > 0 && (
-            <div className="space-y-1.5 pt-2 border-t border-[#222836]">
-              <h3 className="text-[11px] font-semibold text-[#fbbf24]">
-                Keyframes ({selectedObj.keyframes.length})
-              </h3>
-              {selectedObj.keyframes.map((kf) => (
-                <div
-                  key={kf.id}
-                  className="flex items-center justify-between text-[11px] bg-[#181c24] px-2 py-1 rounded border border-[#252b38]"
-                >
-                  <span className="font-mono text-[#e6e9f0]">
-                    {kf.property} = {kf.value} @ {kf.time}s
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => removeKeyframe(scene.id, selectedObj.id, kf.id)}
-                    aria-label={`Delete keyframe ${kf.property}`}
-                    className="text-[#8b93a5] hover:text-red-400"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          <ObjectKeyframeList
+            sceneId={scene.id}
+            objectId={selectedObj.id}
+            keyframes={selectedObj.keyframes}
+          />
         </div>
       )}
 
-      {/* Scene Settings, Camera & Lighting */}
-      <div className="space-y-3 pt-2 border-t border-[#252b38]">
-        <h2 className="text-xs font-semibold text-[#f1f5f9]">Scene Configuration</h2>
-
-        <label className="block space-y-1">
-          <span className="text-[11px] text-[#8b93a5]">Scene Name</span>
-          <input
-            value={scene.name}
-            onChange={(e) => updateScene(scene.id, { name: e.target.value })}
-            className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 text-xs"
-          />
-        </label>
-
-        <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1">
-            <span className="text-[11px] text-[#8b93a5]">Duration (s)</span>
-            <input
-              type="number"
-              min={1}
-              max={120}
-              step={0.5}
-              value={scene.duration}
-              onChange={(e) => updateScene(scene.id, { duration: Number(e.target.value) || 4 })}
-              className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 font-mono text-xs"
-            />
-          </label>
-          <label className="space-y-1">
-            <span className="text-[11px] text-[#8b93a5]">Render Engine</span>
-            <select
-              value={scene.engine}
-              onChange={(e) => updateScene(scene.id, { engine: e.target.value as SceneEngine })}
-              className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
-            >
-              <option value="2d">2D Motion</option>
-              <option value="threejs">Three.js 3D</option>
-              <option value="mixed">Mixed 2D + 3D</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1">
-            <span className="text-[11px] text-[#8b93a5]">Transition In</span>
-            <select
-              value={scene.transitionIn.type}
-              onChange={(e) =>
-                updateScene(scene.id, {
-                  transitionIn: { ...scene.transitionIn, type: e.target.value as TransitionType },
-                })
-              }
-              className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
-            >
-              <option value="cut">Cut</option>
-              <option value="fade">Fade</option>
-              <option value="cross_dissolve">Cross Dissolve</option>
-              <option value="slide_left">Slide Left</option>
-              <option value="slide_right">Slide Right</option>
-              <option value="zoom">Zoom</option>
-              <option value="wipe">Wipe</option>
-            </select>
-          </label>
-          <label className="space-y-1">
-            <span className="text-[11px] text-[#8b93a5]">Visual Preset</span>
-            <select
-              value={scene.stylePresetId ?? project.settings.stylePresetId}
-              onChange={(e) => applyPresetToScene(e.target.value as StylePresetId)}
-              className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
-            >
-              {VISUAL_STYLE_PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <label className="block space-y-1">
-          <span className="text-[11px] text-[#8b93a5]">Scene Narration Script</span>
-          <textarea
-            rows={2}
-            value={scene.narration ?? ''}
-            onChange={(e) => updateScene(scene.id, { narration: e.target.value })}
-            placeholder="Optional narration text used for timing captions..."
-            className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-2 py-1 text-xs"
-          />
-        </label>
-
-        {/* 3D Camera & Lighting Panel */}
-        {(scene.engine === 'threejs' || scene.engine === 'mixed') && (
-          <div className="space-y-2.5 pt-2 border-t border-[#222836]">
-            <h3 className="text-[11px] font-semibold text-[#cbd5e1]">3D Camera &amp; Lighting</h3>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-0.5">
-                <span className="text-[11px] text-[#8b93a5]">Camera Type</span>
-                <select
-                  value={scene.camera.type}
-                  onChange={(e) =>
-                    updateCamera(scene.id, { type: e.target.value as 'perspective' | 'orthographic' })
-                  }
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
-                >
-                  <option value="perspective">Perspective</option>
-                  <option value="orthographic">Orthographic</option>
-                </select>
-              </label>
-              <label className="space-y-0.5">
-                <span className="text-[11px] text-[#8b93a5]">Camera Motion</span>
-                <select
-                  value={scene.camera.movement}
-                  onChange={(e) =>
-                    updateCamera(scene.id, {
-                      movement: e.target.value as typeof scene.camera.movement,
-                    })
-                  }
-                  className="w-full bg-[#0e1014] border border-[#2a3140] rounded px-1.5 py-1 text-xs"
-                >
-                  <option value="static">Static</option>
-                  <option value="slow_push_in">Slow Push-In</option>
-                  <option value="orbit_360">Orbit 360°</option>
-                  <option value="pan_left_to_right">Pan Left to Right</option>
-                  <option value="top_down_tilt">Top-Down Tilt</option>
-                </select>
-              </label>
-            </div>
-
-            <label className="block space-y-0.5">
-              <div className="flex justify-between text-[11px] text-[#8b93a5]">
-                <span>Field of View (FOV)</span>
-                <span className="font-mono">{scene.camera.fov}°</span>
-              </div>
-              <input
-                type="range"
-                min={20}
-                max={85}
-                value={scene.camera.fov}
-                onChange={(e) => updateCamera(scene.id, { fov: Number(e.target.value) })}
-                className="w-full accent-[#3b82f6]"
-              />
-            </label>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[#8b93a5]">Scene Lights ({scene.lights.length})</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextLight: Light3DConfig = {
-                      id: `light_${Date.now()}`,
-                      type: 'point',
-                      color: '#f8fafc',
-                      intensity: 1.2,
-                      position: [2, 3, 3],
-                      enabled: true,
-                    };
-                    updateLights(scene.id, [...scene.lights, nextLight]);
-                  }}
-                  className="flex items-center gap-0.5 text-[11px] text-[#60a5fa] hover:underline"
-                >
-                  <Plus className="w-3 h-3" /> Add Light
-                </button>
-              </div>
-              {scene.lights.map((light) => (
-                <div
-                  key={light.id}
-                  className="p-2 rounded bg-[#181c24] border border-[#252b38] space-y-1.5 text-[11px]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="capitalize font-medium text-[#e6e9f0]">{light.type} Light</span>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="color"
-                        value={light.color}
-                        onChange={(e) =>
-                          updateLights(
-                            scene.id,
-                            scene.lights.map((l) => (l.id === light.id ? { ...l, color: e.target.value } : l)),
-                          )
-                        }
-                        className="w-5 h-5 bg-transparent border-0 cursor-pointer"
-                      />
-                      <input
-                        type="checkbox"
-                        checked={light.enabled}
-                        aria-label={`Toggle ${light.type} light`}
-                        onChange={(e) =>
-                          updateLights(
-                            scene.id,
-                            scene.lights.map((l) => (l.id === light.id ? { ...l, enabled: e.target.checked } : l)),
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={4}
-                    step={0.1}
-                    value={light.intensity}
-                    aria-label={`${light.type} light intensity`}
-                    onChange={(e) =>
-                      updateLights(
-                        scene.id,
-                        scene.lights.map((l) =>
-                          l.id === light.id ? { ...l, intensity: Number(e.target.value) } : l,
-                        ),
-                      )
-                    }
-                    className="w-full accent-[#3b82f6]"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      <SceneSettingsPanel project={project} scene={scene} />
     </aside>
   );
 }

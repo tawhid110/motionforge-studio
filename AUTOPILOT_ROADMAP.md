@@ -94,7 +94,7 @@
 
 ## Milestone 6: Responsive Mobile Studio & Power-User UX
 
-- [ ] Add a responsive mobile layout (`< 768px`) for the Editor:
+- [x] Add a responsive mobile layout (`< 768px`) for the Editor:
   - [x] Fixed top 2D/3D canvas preview + play/pause + export bar.
   - [x] Bottom switchable drawer tabs (`Timeline`, `Layers`, `Inspector`, `Code`).
   - [x] Switch timeline playhead scrubbing and layer dragging to Pointer Events with pointer capture and `touch-action: none`.
@@ -109,17 +109,20 @@
 
 ## Milestone 7: Codebase Refactor & Expanded Unit Test Suite
 
-- [ ] Split source files exceeding ~400 lines (`pseudocodeParser.ts`, `EditorLeftSidebar.tsx`, `CodeEditorView.tsx`, `AssetLibraryView.tsx`, etc.) into clean, cohesive sub-modules while keeping each feature's `index.ts` boundary clean.
-- [ ] Expand unit tests (`node:test` + `tsx`) to cover:
-  - [ ] All 4 showcase templates passing `validateProjectPayload`.
-  - [ ] Static/offline AI status fallback behavior.
-  - [ ] Share-link encode/decode round-trip + malformed hash handling.
-  - [ ] Export codec/capability selection logic and newly extracted refactor helpers.
-- [ ] Ensure all existing 35 tests + all new tests pass 100%.
+- [x] Split source files exceeding ~400 lines (`pseudocodeParser.ts`, `EditorLeftSidebar.tsx`, `CodeEditorView.tsx`, `AssetLibraryView.tsx`, and related large modules) into clean, cohesive sub-modules while keeping public feature boundaries clean.
+- [x] Expand unit tests (`node:test` + `tsx`) to cover:
+  - [x] All 4 showcase templates passing `validateProjectPayload`.
+  - [x] Static/offline AI status fallback behavior.
+  - [x] Share-link encode/decode round-trip + malformed hash handling.
+  - [x] Export codec/capability selection logic and extracted scene-object factory helpers.
+- [x] Ensure all existing 35 tests + all new tests pass 100%.
 
 ### Milestone 7 Verification
 
-Pending.
+- `npm run lint`: passed.
+- `npm test`: 49 passed, 0 failed.
+- `npm run build`: passed with 0 warnings; largest generated JS chunk remains 217.54 kB.
+- Refactored source files are now at or under ~400 lines; the largest produced application chunk is 217.54 kB.
 
 ## Milestone 8: Star-Ready Open-Source Packaging & Pull Request
 

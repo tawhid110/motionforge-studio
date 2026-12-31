@@ -6,6 +6,7 @@ import {
   Keyboard,
   LayoutTemplate,
   ListVideo,
+  Search,
   Settings,
   Sparkles,
   X,
@@ -14,6 +15,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { AiGeneratorView } from '../features/aiGenerator';
 import {
   EditorWorkspace,
+  CommandPalette,
   KeyboardShortcutsModal,
   resolveStudioShortcut,
   stepTimeByFrames,
@@ -75,6 +77,7 @@ export function AppShell() {
 
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
     void initializeStudio();
@@ -114,6 +117,7 @@ export function AppShell() {
         inInput,
         activeSection,
         shortcutsModalOpen: shortcutsOpen,
+        commandPaletteOpen,
       });
 
       if (!action) return;
@@ -128,6 +132,12 @@ export function AppShell() {
           break;
         case 'close_shortcuts':
           setShortcutsOpen(false);
+          break;
+        case 'toggle_command_palette':
+          setCommandPaletteOpen((prev) => !prev);
+          break;
+        case 'close_command_palette':
+          setCommandPaletteOpen(false);
           break;
         case 'save':
           void saveActiveProjectNow();
@@ -168,7 +178,7 @@ export function AppShell() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeSection, shortcutsOpen, undo, redo, saveActiveProjectNow]);
+  }, [activeSection, shortcutsOpen, commandPaletteOpen, undo, redo, saveActiveProjectNow]);
 
   if (!initialized) {
     return (
@@ -181,18 +191,18 @@ export function AppShell() {
   return (
     <div className="h-screen w-screen bg-[#0e1014] text-[#e6e9f0] flex flex-col overflow-hidden">
       {/* Clean 3-Zone Top Navigation Bar */}
-      <header className="h-12 px-4 bg-[#101319] border-b border-[#222732] flex items-center justify-between gap-6 shrink-0">
+      <header className="h-12 px-2 sm:px-4 bg-[#101319] border-b border-[#222732] flex items-center justify-between gap-2 sm:gap-4 md:gap-6 shrink-0">
         <button
           type="button"
           onClick={() => setActiveSection('projects')}
-          className="text-sm font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+          className="text-xs sm:text-sm font-bold tracking-tight text-white whitespace-nowrap shrink-0"
         >
           MotionForge Studio
         </button>
 
         <nav
           aria-label="Primary studio sections"
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar"
+          className="flex flex-1 min-w-0 items-center justify-center gap-1 overflow-x-auto no-scrollbar"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -202,14 +212,15 @@ export function AppShell() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveSection(item.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                aria-label={item.label}
+                className={`flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#1d2433] text-white'
                     : 'text-[#8b93a5] hover:text-[#e6e9f0] hover:bg-[#171b24]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span>{item.label}</span>
+                <span className="hidden sm:inline">{item.label}</span>
                 {item.id === 'render_queue' && activeRenderCount > 0 && (
                   <span className="font-mono text-[10px] text-[#60a5fa]">({activeRenderCount})</span>
                 )}
@@ -219,7 +230,18 @@ export function AppShell() {
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
-          <PwaInstallButton />
+          <div className="hidden sm:block">
+            <PwaInstallButton />
+          </div>
+          <button
+            type="button"
+            onClick={() => setCommandPaletteOpen(true)}
+            title="Command palette (Ctrl/Cmd+K)"
+            aria-label="Open command palette"
+            className="p-1.5 rounded bg-[#171b24] hover:bg-[#222938] border border-[#252c3b] text-[#94a3b8] hover:text-white transition-colors shrink-0"
+          >
+            <Search className="w-3.5 h-3.5" />
+          </button>
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}
@@ -240,7 +262,8 @@ export function AppShell() {
             }}
             className="px-3.5 py-1.5 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
           >
-            {activeProjectId ? 'Export Video' : 'Open Project'}
+            <span className="hidden sm:inline">{activeProjectId ? 'Export Video' : 'Open Project'}</span>
+            <span className="sm:hidden">{activeProjectId ? 'Export' : 'Open'}</span>
           </button>
         </div>
       </header>
@@ -272,6 +295,11 @@ export function AppShell() {
         {exportModalOpen && <ExportModal open onClose={() => setExportModalOpen(false)} />}
       </Suspense>
       <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <CommandPalette
+        open={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        onOpenExportModal={() => setExportModalOpen(true)}
+      />
 
       {/* Toast Notifications */}
       {notices.length > 0 && (

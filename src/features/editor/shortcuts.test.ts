@@ -5,6 +5,36 @@ import { resolveStudioShortcut, stepTimeByFrames } from './shortcuts';
 describe('Editor Keyboard Shortcuts & Frame Stepping', () => {
   it('resolves ?, Space, Left/Right, Undo/Redo, Save, and Delete accurately', () => {
     assert.equal(
+      resolveStudioShortcut({
+        key: 'k',
+        ctrlKey: true,
+        inInput: false,
+        activeSection: 'projects',
+        shortcutsModalOpen: false,
+      }),
+      'toggle_command_palette',
+    );
+    assert.equal(
+      resolveStudioShortcut({
+        key: 'k',
+        metaKey: true,
+        inInput: true,
+        activeSection: 'editor',
+        shortcutsModalOpen: false,
+      }),
+      'toggle_command_palette',
+    );
+    assert.equal(
+      resolveStudioShortcut({
+        key: 'Escape',
+        inInput: false,
+        activeSection: 'editor',
+        shortcutsModalOpen: false,
+        commandPaletteOpen: true,
+      }),
+      'close_command_palette',
+    );
+    assert.equal(
       resolveStudioShortcut({ key: '?', shiftKey: true, inInput: false, activeSection: 'projects', shortcutsModalOpen: false }),
       'toggle_shortcuts',
     );

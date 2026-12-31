@@ -95,14 +95,17 @@
 ## Milestone 6: Responsive Mobile Studio & Power-User UX
 
 - [ ] Add a responsive mobile layout (`< 768px`) for the Editor:
-  - [ ] Fixed top 2D/3D canvas preview + play/pause + export bar.
-  - [ ] Bottom switchable drawer tabs (`Timeline`, `Layers`, `Inspector`, `Code`).
-  - [ ] Switch timeline playhead scrubbing and layer dragging to unified Pointer Events (`onPointerDown`/`Move`/`Up` with `touch-action: none`) for smooth touch support.
-- [ ] Add a `?` Keyboard Shortcuts modal (`Space`, `Left/Right` frame step, `Ctrl/Cmd+Z` & `Y`, `Ctrl/Cmd+S`, `Delete`) and a lightweight `Ctrl/Cmd+K` Command Palette for fast actions (add text, add 3D model, switch mode, export, open template).
+  - [x] Fixed top 2D/3D canvas preview + play/pause + export bar.
+  - [x] Bottom switchable drawer tabs (`Timeline`, `Layers`, `Inspector`, `Code`).
+  - [x] Switch timeline playhead scrubbing and layer dragging to Pointer Events with pointer capture and `touch-action: none`.
+- [x] Add a `?` Keyboard Shortcuts modal (`Space`, `Left/Right` frame step, `Ctrl/Cmd+Z` & `Y`, `Ctrl/Cmd+S`, `Delete`) and a lightweight `Ctrl/Cmd+K` Command Palette for fast actions (add text, add 3D model, switch mode, export, open template).
 
 ### Milestone 6 Verification
 
-Pending.
+- Mobile browser smoke check at 390×844 verified the fixed preview, all four drawer tabs, and the command palette actions.
+- `npm run lint`: passed.
+- `npm test`: 47 passed, 0 failed.
+- `npm run build`: passed with 0 warnings; largest generated JS chunk remains 217.54 kB.
 
 ## Milestone 7: Codebase Refactor & Expanded Unit Test Suite
 

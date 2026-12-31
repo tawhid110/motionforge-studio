@@ -11,7 +11,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type { SceneObject } from '../../../shared/types/project';
 
@@ -25,7 +25,11 @@ interface DragOperation {
   maxSceneDuration: number;
 }
 
-export function TimelinePanel() {
+interface ActiveDrag extends DragOperation {
+  pointerId: number;
+}
+
+export function TimelinePanel({ mobile = false }: { mobile?: boolean }) {
   const project = useStudioStore((s) => s.projects.find((p) => p.projectId === s.activeProjectId) ?? null);
   const currentTime = useStudioStore((s) => s.currentTime);
   const timelineZoom = useStudioStore((s) => s.timelineZoom);
@@ -45,7 +49,16 @@ export function TimelinePanel() {
   const reorderTrack = useStudioStore((s) => s.reorderTrack);
 
   const rulerRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<DragOperation | null>(null);
+  const rulerPointerIdRef = useRef<number | null>(null);
+  const dragRef = useRef<ActiveDrag | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      dragCleanupRef.current?.();
+    },
+    [],
+  );
 
   if (!project) return null;
 
@@ -67,21 +80,43 @@ export function TimelinePanel() {
     return Number((Math.round(val / step) * step).toFixed(2));
   };
 
-  const handleRulerPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+  const updateRulerTime = (clientX: number) => {
     const rect = rulerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const x = Math.max(0, e.clientX - rect.left);
+    const x = Math.max(0, clientX - rect.left);
     const t = Math.min(project.duration, x / timelineZoom);
     setCurrentTime(t);
   };
 
-  const beginDrag = (e: React.PointerEvent, op: DragOperation) => {
+  const handleRulerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    rulerPointerIdRef.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updateRulerTime(e.clientX);
+  };
+
+  const handleRulerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (rulerPointerIdRef.current === e.pointerId) updateRulerTime(e.clientX);
+  };
+
+  const handleRulerPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (rulerPointerIdRef.current !== e.pointerId) return;
+    rulerPointerIdRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const beginDrag = (e: React.PointerEvent<HTMLElement>, op: DragOperation) => {
     e.stopPropagation();
-    dragRef.current = op;
+    e.preventDefault();
+    dragCleanupRef.current?.();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { ...op, pointerId: e.pointerId };
 
     const onMove = (moveEvent: PointerEvent) => {
       const active = dragRef.current;
-      if (!active) return;
+      if (!active || active.pointerId !== moveEvent.pointerId) return;
       const deltaSec = (moveEvent.clientX - active.startX) / timelineZoom;
 
       if (active.kind === 'move_obj' && active.sceneId) {
@@ -105,14 +140,24 @@ export function TimelinePanel() {
       }
     };
 
-    const onUp = () => {
+    const cleanup = () => {
       dragRef.current = null;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      dragCleanupRef.current = null;
+    };
+    const onUp = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId === e.pointerId) cleanup();
+    };
+    const onCancel = (cancelEvent: PointerEvent) => {
+      if (cancelEvent.pointerId === e.pointerId) cleanup();
     };
 
+    dragCleanupRef.current = cleanup;
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
   };
 
   const trackColorClass = (kind: SceneObject['kind']) => {
@@ -136,7 +181,9 @@ export function TimelinePanel() {
   }
 
   return (
-    <div className="h-[248px] bg-[#12151b] border-t border-[#252a36] flex flex-col shrink-0 select-none">
+    <div
+      className={`${mobile ? 'h-full border-t-0' : 'h-[248px] border-t'} bg-[#12151b] border-[#252a36] flex flex-col shrink-0 select-none`}
+    >
       {/* Timeline Toolbar */}
       <div className="h-8 px-3 bg-[#151921] border-b border-[#232936] flex items-center justify-between text-xs shrink-0">
         <div className="flex items-center gap-3">
@@ -252,8 +299,11 @@ export function TimelinePanel() {
             {/* Scrubbable Time Ruler */}
             <div
               ref={rulerRef}
-              onPointerDown={handleRulerPointer}
-              className="h-7 border-b border-[#222835] bg-[#14171e] relative cursor-ew-resize"
+              onPointerDown={handleRulerPointerDown}
+              onPointerMove={handleRulerPointerMove}
+              onPointerUp={handleRulerPointerEnd}
+              onPointerCancel={handleRulerPointerEnd}
+              className="h-7 border-b border-[#222835] bg-[#14171e] relative cursor-ew-resize touch-none"
             >
               {ticks.map((sec) => (
                 <div
@@ -330,7 +380,7 @@ export function TimelinePanel() {
                               }
                             }}
                             style={{ left: `${leftPx}px`, width: `${widthPx}px` }}
-                            className={`absolute top-1 bottom-1 rounded border px-1.5 flex items-center justify-between overflow-hidden cursor-grab active:cursor-grabbing ${trackColorClass(
+                            className={`absolute top-1 bottom-1 rounded border px-1.5 flex items-center justify-between overflow-hidden cursor-grab active:cursor-grabbing touch-none ${trackColorClass(
                               obj.kind,
                             )} ${isSelected ? 'ring-1 ring-white' : ''}`}
                           >
@@ -363,7 +413,7 @@ export function TimelinePanel() {
                                   })
                                 }
                                 title="Drag to resize clip duration"
-                                className="w-2 h-full cursor-ew-resize hover:bg-white/30 shrink-0 -mr-1"
+                                className="w-2 h-full cursor-ew-resize hover:bg-white/30 shrink-0 -mr-1 touch-none"
                               />
                             )}
                           </div>
@@ -398,7 +448,7 @@ export function TimelinePanel() {
                               }
                             }}
                             style={{ left: `${leftPx}px`, width: `${widthPx}px` }}
-                            className={`absolute top-1 bottom-1 rounded border px-1.5 flex items-center justify-between overflow-hidden cursor-grab bg-[#153129] border-[#10b981] text-[#d1fae5] ${
+                            className={`absolute top-1 bottom-1 rounded border px-1.5 flex items-center justify-between overflow-hidden cursor-grab touch-none bg-[#153129] border-[#10b981] text-[#d1fae5] ${
                               isSelected ? 'ring-1 ring-white' : ''
                             }`}
                           >
@@ -427,7 +477,7 @@ export function TimelinePanel() {
                                     maxSceneDuration: totalDuration,
                                   })
                                 }
-                                className="relative z-10 w-2 h-full cursor-ew-resize hover:bg-white/30 shrink-0 -mr-1"
+                                className="relative z-10 w-2 h-full cursor-ew-resize hover:bg-white/30 shrink-0 -mr-1 touch-none"
                               />
                             )}
                           </div>

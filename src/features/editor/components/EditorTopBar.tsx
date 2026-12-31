@@ -44,9 +44,9 @@ export function EditorTopBar({ onOpenExportModal }: EditorTopBarProps) {
   };
 
   return (
-    <div className="h-11 px-3 bg-[#14171d] border-b border-[#252a36] flex items-center justify-between gap-3 shrink-0">
+    <div className="h-11 px-2 sm:px-3 bg-[#14171d] border-b border-[#252a36] flex items-center justify-between gap-2 shrink-0">
       {/* Left: Project Name + Undo/Redo + Save Status */}
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
         {editingName ? (
           <input
             aria-label="Project name"
@@ -68,15 +68,17 @@ export function EditorTopBar({ onOpenExportModal }: EditorTopBarProps) {
               setEditingName(true);
             }}
             title="Click to rename project"
-            className="text-sm font-semibold text-[#f1f5f9] hover:text-white truncate max-w-[220px] px-1.5 py-0.5 rounded hover:bg-[#1e232d] transition-colors whitespace-nowrap"
+            className="text-xs sm:text-sm font-semibold text-[#f1f5f9] hover:text-white truncate max-w-[120px] sm:max-w-[220px] px-1.5 py-0.5 rounded hover:bg-[#1e232d] transition-colors whitespace-nowrap"
           >
             {project.name}
           </button>
         )}
 
-        <span className="text-[#3a4254]" aria-hidden="true">/</span>
+        <span className="hidden md:inline text-[#3a4254]" aria-hidden="true">
+          /
+        </span>
 
-        <div className="flex items-center gap-0.5">
+        <div className="hidden md:flex items-center gap-0.5">
           <button
             type="button"
             onClick={undo}
@@ -106,7 +108,7 @@ export function EditorTopBar({ onOpenExportModal }: EditorTopBarProps) {
           className="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-[#9aa3b5] hover:text-white hover:bg-[#1e232d] transition-colors whitespace-nowrap shrink-0"
         >
           <Save className="w-3.5 h-3.5" />
-          <span>
+          <span className="hidden md:inline">
             {saveStatus === 'saving'
               ? 'Saving...'
               : saveStatus === 'error'
@@ -119,7 +121,7 @@ export function EditorTopBar({ onOpenExportModal }: EditorTopBarProps) {
       </div>
 
       {/* Right: Preview Quality, Aspect Ratio, FPS, Export, Settings */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="hidden md:flex items-center gap-2 shrink-0">
         <label className="flex items-center gap-1.5 text-xs text-[#8b93a5] whitespace-nowrap">
           <span className="hidden xl:inline">Quality</span>
           <select
@@ -163,11 +165,12 @@ export function EditorTopBar({ onOpenExportModal }: EditorTopBarProps) {
           <option value={30}>30 FPS</option>
           <option value={60}>60 FPS</option>
         </select>
-
+      </div>
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={onOpenExportModal}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+          className="flex items-center gap-1 px-2 md:px-3 md:py-1.5 py-1.5 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[11px] md:text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export</span>

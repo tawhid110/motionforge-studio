@@ -3,6 +3,8 @@ import type { AppSection } from '../../shared/types/project';
 export type StudioShortcutAction =
   | 'toggle_shortcuts'
   | 'close_shortcuts'
+  | 'toggle_command_palette'
+  | 'close_command_palette'
   | 'toggle_play'
   | 'step_prev_frame'
   | 'step_next_frame'
@@ -21,6 +23,7 @@ export interface ShortcutKeyInput {
   inInput: boolean;
   activeSection: AppSection;
   shortcutsModalOpen: boolean;
+  commandPaletteOpen?: boolean;
 }
 
 export interface ShortcutSpec {
@@ -31,6 +34,7 @@ export interface ShortcutSpec {
 
 export const STUDIO_SHORTCUTS_LIST: ShortcutSpec[] = [
   { keys: ['?'], label: 'Toggle keyboard shortcuts overlay', scope: 'Global' },
+  { keys: ['Ctrl', 'K'], label: 'Open command palette (Cmd+K on macOS)', scope: 'Global' },
   { keys: ['Space'], label: 'Play / Pause timeline playback', scope: 'Video Editor' },
   { keys: ['←', '→'], label: 'Step backward / forward 1 frame (Shift = 10 frames)', scope: 'Video Editor' },
   { keys: ['Ctrl', 'Z'], label: 'Undo last edit (Cmd+Z on macOS)', scope: 'Global' },
@@ -44,12 +48,31 @@ export const STUDIO_SHORTCUTS_LIST: ShortcutSpec[] = [
  * Protects form inputs/textareas/selects from hijacking typing while allowing Ctrl+S and Escape.
  */
 export function resolveStudioShortcut(input: ShortcutKeyInput): StudioShortcutAction | null {
-  const { key, code, ctrlKey, metaKey, shiftKey, altKey, inInput, activeSection, shortcutsModalOpen } = input;
+  const {
+    key,
+    code,
+    ctrlKey,
+    metaKey,
+    shiftKey,
+    altKey,
+    inInput,
+    activeSection,
+    shortcutsModalOpen,
+    commandPaletteOpen,
+  } = input;
   const mod = Boolean(ctrlKey || metaKey);
   const lower = key.toLowerCase();
 
+  if (key === 'Escape' && commandPaletteOpen) {
+    return 'close_command_palette';
+  }
+
   if (key === 'Escape' && shortcutsModalOpen) {
     return 'close_shortcuts';
+  }
+
+  if (mod && lower === 'k' && !altKey) {
+    return 'toggle_command_palette';
   }
 
   if (mod && lower === 's' && !altKey) {

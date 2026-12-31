@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useStudioStore } from '../../../shared/store/studioStore';
+import { create3DLayerObject, createTextLayerObject } from '../sceneObjectFactory';
 import type {
   EducationalKind,
   ProceduralModelKind,
@@ -27,9 +28,10 @@ type LeftTab = 'scenes' | 'text' | 'shapes' | 'components2d' | 'objects3d' | 'me
 
 interface EditorLeftSidebarProps {
   onOpenCaptionsDrawer: () => void;
+  mobile?: boolean;
 }
 
-export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarProps) {
+export function EditorLeftSidebar({ onOpenCaptionsDrawer, mobile = false }: EditorLeftSidebarProps) {
   const [activeTab, setActiveTab] = useState<LeftTab>('scenes');
 
   const project = useStudioStore((s) => s.projects.find((p) => p.projectId === s.activeProjectId) ?? null);
@@ -52,37 +54,7 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarPro
   if (!activeScene) return null;
 
   const createTextLayer = (preset: TextAnimationPreset, label: string, sampleText: string) => {
-    const obj: SceneObject = {
-      id: `obj_txt_${Date.now()}`,
-      name: label,
-      kind: 'text',
-      trackId: 'track_text',
-      start: 0.2,
-      duration: Math.max(1.5, activeScene.duration - 0.4),
-      visible: true,
-      locked: false,
-      x: 50,
-      y: 35,
-      z: 0,
-      rotationX: 0,
-      rotationY: 0,
-      rotationZ: 0,
-      scaleX: 1,
-      scaleY: 1,
-      scaleZ: 1,
-      opacity: 1,
-      color: '#f8fafc',
-      secondaryColor: '#3b82f6',
-      motionPreset: 'fade',
-      keyframes: [],
-      text: sampleText,
-      highlightWords: preset === 'highlight' ? ['KEY', 'MOTION'] : undefined,
-      fontFamily: 'Plus Jakarta Sans',
-      fontSize: 56,
-      fontWeight: 700,
-      textAlign: 'center',
-      textAnimation: preset,
-    };
+    const obj = createTextLayerObject(`obj_txt_${Date.now()}`, activeScene.duration, preset, label, sampleText);
     addObject(activeScene.id, obj);
   };
 
@@ -163,35 +135,7 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarPro
   };
 
   const create3DLayer = (modelKind: ProceduralModelKind, label: string, assetId?: string) => {
-    const obj: SceneObject = {
-      id: `obj_3d_${Date.now()}`,
-      name: label,
-      kind: 'model3d',
-      trackId: 'track_3d',
-      start: 0,
-      duration: activeScene.duration,
-      visible: true,
-      locked: false,
-      x: 0,
-      y: 0,
-      z: 0,
-      rotationX: 0,
-      rotationY: 0,
-      rotationZ: 0,
-      scaleX: 1,
-      scaleY: 1,
-      scaleZ: 1,
-      opacity: 1,
-      color: '#38bdf8',
-      motionPreset: 'none',
-      keyframes: [],
-      modelKind,
-      assetId,
-      roughness: 0.32,
-      metalness: modelKind === 'procedural_sculpture' ? 0.85 : 0.12,
-      autoRotateSpeed: 14,
-      customParam: 0.75,
-    };
+    const obj = create3DLayerObject(`obj_3d_${Date.now()}`, activeScene.duration, modelKind, label, assetId);
     addObject(activeScene.id, obj);
     pushNotice('success', `Added 3D object "${label}" to ${activeScene.name}.`);
   };
@@ -262,7 +206,9 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarPro
   const audioAssets = assets.filter((a) => a.category === 'audio');
 
   return (
-    <aside className="w-[286px] bg-[#14171d] border-r border-[#252a36] flex shrink-0 overflow-hidden">
+    <aside
+      className={`${mobile ? 'w-full' : 'w-[286px]'} bg-[#14171d] border-r border-[#252a36] flex shrink-0 overflow-hidden`}
+    >
       {/* Compact Icon Rail */}
       <div className="w-[64px] bg-[#101319] border-r border-[#222732] py-2 flex flex-col items-center gap-1 shrink-0">
         {tabs.map((tab) => {

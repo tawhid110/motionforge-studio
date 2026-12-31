@@ -259,7 +259,7 @@ export function CodeEditorView() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0e1014] p-6 lg:p-8">
+    <div className="h-full min-h-0 overflow-y-auto bg-[#0e1014] p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#222732] pb-5">

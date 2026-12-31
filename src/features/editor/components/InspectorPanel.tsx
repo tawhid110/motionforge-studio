@@ -12,7 +12,7 @@ import type {
   TransitionType,
 } from '../../../shared/types/project';
 
-export function InspectorPanel() {
+export function InspectorPanel({ mobile = false }: { mobile?: boolean }) {
   const project = useStudioStore((s) => s.projects.find((p) => p.projectId === s.activeProjectId) ?? null);
   const selectedSceneId = useStudioStore((s) => s.selectedSceneId);
   const selectedObjectId = useStudioStore((s) => s.selectedObjectId);
@@ -63,7 +63,9 @@ export function InspectorPanel() {
   };
 
   return (
-    <aside className="w-[296px] bg-[#14171d] border-l border-[#252a36] overflow-y-auto p-3 space-y-4 shrink-0">
+    <aside
+      className={`${mobile ? 'w-full' : 'w-[296px]'} bg-[#14171d] border-l border-[#252a36] overflow-y-auto p-3 space-y-4 shrink-0`}
+    >
       {/* Audio Clip Inspector */}
       {selectedAudio && (
         <div className="space-y-3">

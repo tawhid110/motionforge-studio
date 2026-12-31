@@ -140,6 +140,11 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
                     WebCodecs VideoEncoder is unavailable in this browser; using automatic MediaRecorder WebM fallback.
                   </p>
                 )}
+                {webCodecsSupported && (
+                  <p className="text-[11px] text-emerald-300/90" role="status">
+                    WebCodecs detected. H.264 support is verified for each export; unsupported configurations fall back to MediaRecorder.
+                  </p>
+                )}
               </div>
 
               <label className="block space-y-1">
@@ -241,12 +246,22 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
                   </span>
                 </div>
                 {activeJob && (
-                  <div className="h-1 w-full bg-[#1e2536] rounded overflow-hidden">
+                  <div
+                    className="h-1 w-full bg-[#1e2536] rounded overflow-hidden"
+                    role="progressbar"
+                    aria-label="Video export progress"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={activeJob.progress}
+                  >
                     <div
                       className="h-full bg-[#3b82f6] transition-all duration-150"
                       style={{ width: `${activeJob.progress}%` }}
                     />
                   </div>
+                )}
+                {activeJob && typeof activeJob.estimatedRemainingSec === 'number' && (
+                  <p className="text-[11px] text-[#7c8599]">Estimated time remaining: {activeJob.estimatedRemainingSec}s</p>
                 )}
                 <p className="text-[11px] text-[#7c8599] leading-relaxed">
                   {chosenOption?.description}

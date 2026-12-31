@@ -46,15 +46,19 @@
 
 ## Milestone 3: Client-Side MP4 (H.264) Export & Aspect-Ratio Presets
 
-- [ ] Upgrade `src/features/renderQueue/` to support deterministic offline `.mp4` (H.264) export using browser `WebCodecs` (`VideoEncoder`) + `mp4-muxer` (install `mp4-muxer`), while keeping existing `MediaRecorder` `.webm` as an automatic fallback and selectable format option.
-- [ ] Upgrade the Export modal with:
-  - [ ] Format selector: `MP4 (H.264 - WebCodecs)` / `WebM (MediaRecorder fallback)` with clear browser-support indicator.
-  - [ ] Resolution & format presets: `1920x1080 (YouTube 16:9)`, `1280x720 (Fast HD)`, `1080x1920 (Shorts/Reels 9:16)`, `1080x1080 (Square 1:1)`.
-  - [ ] FPS selector (`24`, `30`, `60`) and live frame counter + ETA progress bar.
+- [x] Upgrade `src/features/renderQueue/` to support deterministic offline `.mp4` (H.264) export using browser `WebCodecs` (`VideoEncoder`) + `mp4-muxer` (install `mp4-muxer`), while keeping existing `MediaRecorder` `.webm` as an automatic fallback and selectable format option.
+- [x] Upgrade the Export modal with:
+  - [x] Format selector: `MP4 (H.264 - WebCodecs)` / `WebM (MediaRecorder fallback)` with clear browser-support indicator.
+  - [x] Resolution & format presets: `1920x1080 (YouTube 16:9)`, `1280x720 (Fast HD)`, `1080x1920 (Shorts/Reels 9:16)`, `1080x1080 (Square 1:1)`.
+  - [x] FPS selector (`24`, `30`, `60`) and live frame counter + ETA progress bar.
 
 ### Milestone 3 Verification
 
-Pending.
+- WebCodecs H.264 + `mp4-muxer` frame-by-frame export and automatic MediaRecorder fallback are implemented; the existing muxer dependency was already installed.
+- Export UI exposes all four requested size presets, 24/30/60 FPS, per-browser format selection, live frame counts, and ETA/progress.
+- `npm run lint`: passed.
+- `npm test`: 37 passed, 0 failed.
+- `npm run build`: passed with 0 warnings.
 
 ## Milestone 4: Live Split-View Code Editor + Upgraded 3D & 2D Studio Engine
 

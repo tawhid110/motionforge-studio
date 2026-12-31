@@ -21,10 +21,10 @@ export interface ExportResolutionPreset {
 }
 
 export const EXPORT_RESOLUTION_PRESETS: ExportResolutionPreset[] = [
-  { id: '1080p', label: '1080p Full HD (1920×1080)', width: 1920, height: 1080, ratioLabel: '16:9' },
-  { id: '720p', label: '720p HD (1280×720)', width: 1280, height: 720, ratioLabel: '16:9' },
-  { id: 'shorts', label: '1080×1920 Shorts / Reels (9:16)', width: 1080, height: 1920, ratioLabel: '9:16' },
-  { id: 'square', label: '1080×1080 Square (1:1)', width: 1080, height: 1080, ratioLabel: '1:1' },
+  { id: '1080p', label: '1920×1080 (YouTube 16:9)', width: 1920, height: 1080, ratioLabel: '16:9' },
+  { id: '720p', label: '1280×720 (Fast HD)', width: 1280, height: 720, ratioLabel: '16:9' },
+  { id: 'shorts', label: '1080×1920 (Shorts / Reels 9:16)', width: 1080, height: 1920, ratioLabel: '9:16' },
+  { id: 'square', label: '1080×1080 (Square 1:1)', width: 1080, height: 1080, ratioLabel: '1:1' },
 ];
 
 export const H264_CODEC_CANDIDATES = [
@@ -101,7 +101,7 @@ export function buildAvailableExportOptions(
       engine: 'mediarecorder',
       mimeType: fmt.mimeType,
       extension: 'webm',
-      label: fmt.label,
+      label: `${fmt.label} · MediaRecorder`,
       shortLabel: fmt.mimeType.includes('vp9') ? 'WebM (VP9)' : fmt.mimeType.includes('vp8') ? 'WebM (VP8)' : 'WebM',
       description: 'Browser-native MediaRecorder WebM stream with live audio track mixing.',
     });

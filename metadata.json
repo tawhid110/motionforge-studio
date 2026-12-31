@@ -1,0 +1,6 @@
+{
+  "name": "MotionForge Studio",
+  "description": "Browser-based hybrid video production studio combining AI scene generation, deterministic 2D motion graphics, Three.js 3D rendering, multitrack timeline editing, audio synchronization, captions, and video export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

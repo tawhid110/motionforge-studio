@@ -1,0 +1,1381 @@
+MOTIONFORGE STUDIO
+
+Complete Product Development Specification — Version 1.0
+
+You are acting as a principal software architect, senior full-stack engineer, creative technology developer, graphics programmer, UI/UX designer, QA engineer, and product delivery lead.
+
+Your assignment is to DESIGN, BUILD, TEST, DEBUG, AND DELIVER a complete working web-based video production application called:
+
+MotionForge Studio
+
+This is not a landing-page project, UI mockup, proof of concept, or a collection of disconnected demonstrations.
+
+Build an actual functional application with real project management, scene creation, animation, rendering, editing, preview, and export functionality.
+
+Work autonomously.
+
+Do not stop after creating the initial interface. Continue implementing the actual application, testing features, fixing errors, and improving the product until the available execution budget is exhausted.
+
+Do not repeatedly ask the user questions. Make sensible engineering decisions and document them.
+
+Do not claim that functionality works unless it has actually been implemented and tested.
+
+---
+
+1. PRODUCT VISION
+
+MotionForge is a browser-based hybrid video production studio.
+
+It combines:
+
+- AI-assisted video creation.
+- Remotion-based motion graphics.
+- Three.js-based 3D rendering.
+- Timeline-based video editing.
+- Reusable animation components.
+- Asset management.
+- Audio and narration synchronization.
+- Automatic scene generation.
+- Multi-format video export.
+
+The primary objective is to make it possible to produce educational videos, science explainers, animated presentations, social media videos, and other motion-graphics content without manually programming every animation.
+
+The application should work like a combination of:
+
+- Adobe After Effects.
+- Remotion.
+- A simplified Blender-style 3D viewport.
+- A storyboard editor.
+- An AI video production assistant.
+
+However, it must remain practical and understandable.
+
+The user should not need to understand JavaScript, React, Three.js, or animation programming to produce a video.
+
+Core philosophy
+
+AI should construct the video using reliable reusable components.
+
+It should NOT generate an entirely new, untested application for every scene.
+
+Build a reusable animation and scene system, then allow AI to assemble those components into complete productions.
+
+---
+
+2. DEVELOPMENT RULES
+
+Follow these rules throughout development.
+
+1. Build the real application, not just its appearance.
+2. Prioritize working functionality over decorative features.
+3. Use modular architecture.
+4. Avoid unnecessary dependencies.
+5. Never create fake buttons that do nothing.
+6. Never use placeholder interactions where real functionality is reasonably possible.
+7. Every major interface should have a working purpose.
+8. Handle loading, empty, success, and error states.
+9. Preserve project data when navigating between pages.
+10. Avoid unnecessary re-renders.
+11. Make the application responsive.
+12. Test the application continuously.
+13. Fix runtime errors before adding more features.
+14. Use clear naming and readable code.
+15. Never expose API keys or private credentials in client-side code.
+16. Do not invent successful rendering or export results.
+17. If an external service requires credentials, implement the integration properly and provide a configuration screen.
+18. Prefer browser-native capabilities when practical.
+19. Do not sacrifice existing functionality when implementing new features.
+20. Keep a clear record of completed and incomplete functionality.
+
+If a particular feature is too large to implement completely, implement the strongest functional version possible and clearly document its limitations.
+
+Do not abandon the entire application because one integration is unavailable.
+
+---
+
+3. TECHNOLOGY STACK
+
+Use the following technology choices unless a genuine technical incompatibility requires an alternative.
+
+Frontend
+
+- React.
+- TypeScript.
+- Vite.
+- Modern CSS.
+- Tailwind CSS if available.
+- Lucide icons.
+- Zustand or an equivalent lightweight state manager.
+
+2D animation
+
+Use Remotion.
+
+Use it for:
+
+- Text animations.
+- Motion graphics.
+- Animated diagrams.
+- Captions.
+- Scene transitions.
+- Infographics.
+- Animated illustrations.
+- Educational explainers.
+
+3D rendering
+
+Use Three.js.
+
+Use React Three Fiber if it integrates cleanly with the application.
+
+Use Drei where useful.
+
+Support:
+
+- GLB and GLTF models.
+- OBJ models where practical.
+- 3D cameras.
+- Lighting.
+- Materials.
+- Animation mixers.
+- Model rotation.
+- Camera movement.
+- Object transformations.
+- Scene composition.
+- Keyframe animation.
+
+Animation utilities
+
+Use GSAP where appropriate for complex animation sequences.
+
+Video and audio
+
+Use:
+
+- Remotion rendering.
+- WebCodecs where supported.
+- FFmpeg or FFmpeg.wasm where appropriate.
+- Browser audio APIs.
+- Audio waveform visualization.
+
+Do not force all rendering through a single engine.
+
+Create a modular rendering architecture.
+
+Persistence
+
+For the initial version:
+
+- IndexedDB for project data and local asset metadata.
+- Local file import and export.
+- Local project backup.
+- Optional cloud persistence architecture.
+
+Do not require a backend merely to use basic editing features.
+
+---
+
+4. APPLICATION LAYOUT
+
+Create a professional dark-themed creative application.
+
+The design should feel like professional production software rather than a generic SaaS dashboard.
+
+Use:
+
+- Dark charcoal background.
+- Subtle panel separation.
+- Clear hierarchy.
+- Compact controls.
+- Consistent spacing.
+- Professional typography.
+- Restrained accent colors.
+- Useful hover states.
+- Smooth but restrained transitions.
+
+Avoid excessive gradients, neon effects, giant rounded cards, and unnecessary decorative elements.
+
+Main navigation
+
+Create the following sections:
+
+1. Home / Projects.
+2. Video Editor.
+3. AI Scene Generator.
+4. Asset Library.
+5. Templates.
+6. Render Queue.
+7. Settings.
+
+The main editor should have a professional workspace layout.
+
+Editor layout
+
+The editor should contain:
+
+Top toolbar
+
+- Project name.
+- Undo.
+- Redo.
+- Save status.
+- Preview quality.
+- Aspect ratio.
+- Export.
+- Settings.
+
+Left sidebar
+
+- Media.
+- Assets.
+- Scenes.
+- Text.
+- Shapes.
+- 2D components.
+- 3D objects.
+- Audio.
+
+Center
+
+- Video preview.
+- 2D and 3D viewport.
+- Scene playback.
+- Transform controls.
+
+Right sidebar
+
+- Selected object properties.
+- Position.
+- Rotation.
+- Scale.
+- Opacity.
+- Color.
+- Animation settings.
+- Timing.
+- Material and lighting settings for 3D objects.
+
+Bottom
+
+- Multitrack timeline.
+- Playhead.
+- Zoom controls.
+- Track management.
+- Keyframes.
+- Audio waveforms.
+
+Make the layout adjustable where practical.
+
+---
+
+5. PROJECT MANAGEMENT
+
+Implement actual project management.
+
+Users must be able to:
+
+- Create a project.
+- Rename a project.
+- Duplicate a project.
+- Delete a project with confirmation.
+- Open an existing project.
+- Save automatically.
+- Save manually.
+- Export a project backup.
+- Import a previous project backup.
+- See project thumbnails.
+- See project duration.
+- See project resolution.
+- See last modified date.
+
+Create a project schema that can evolve without breaking older projects.
+
+Example:
+
+{
+"projectId": "project_001",
+"name": "Human Eye Explainer",
+"version": 1,
+"fps": 30,
+"width": 1080,
+"height": 1920,
+"duration": 60,
+"scenes": [],
+"assets": [],
+"audioTracks": [],
+"settings": {}
+}
+
+Use appropriate validation and versioning.
+
+Never silently overwrite a project with corrupted or invalid data.
+
+---
+
+6. SCENE SYSTEM
+
+This is one of the most important parts of the application.
+
+A project consists of multiple scenes.
+
+Each scene must have:
+
+- Unique ID.
+- Name.
+- Duration.
+- Start time.
+- Rendering engine.
+- Background.
+- Objects.
+- Animation instructions.
+- Camera configuration.
+- Audio references.
+- Transition configuration.
+
+Support the following scene types:
+
+1. 2D motion graphics.
+2. 3D animation.
+3. Mixed 2D and 3D.
+4. Image-based animation.
+5. Text and typography.
+6. Educational diagrams.
+7. Video footage.
+
+Each scene should be independently editable.
+
+Users should be able to:
+
+- Add scenes.
+- Duplicate scenes.
+- Delete scenes.
+- Rearrange scenes.
+- Change scene duration.
+- Preview individual scenes.
+- Preview the complete video.
+
+Build a scene transition system.
+
+Initial transitions should include:
+
+- Cut.
+- Fade.
+- Cross dissolve.
+- Slide left.
+- Slide right.
+- Zoom.
+- Wipe.
+
+Make transitions configurable.
+
+---
+
+7. AI SCENE GENERATION
+
+Create a central AI assistant panel.
+
+The user should be able to provide a complete script or a description of a video.
+
+The AI should transform it into a structured production plan.
+
+Example input:
+
+"Explain how the human eye processes light. Start with light entering the eye, show the cornea and pupil, travel through the lens, reach the retina, and explain how photoreceptors transmit information to the brain."
+
+The AI should produce a scene plan such as:
+
+SCENE 1:
+Duration: 6 seconds.
+
+Narration:
+"Your eyes receive light from the world around you."
+
+Visual:
+A realistic human eyeball floating against a clean neutral background.
+
+Animation:
+Slow rotation of the eyeball.
+
+Camera:
+Slow push-in.
+
+SCENE 2:
+Duration: 7 seconds.
+
+Narration:
+"Light first passes through the transparent cornea."
+
+Visual:
+A close-up of the cornea.
+
+Animation:
+Light rays enter through the cornea.
+
+Camera:
+Move towards the front of the eye.
+
+SCENE 3:
+Duration: 8 seconds.
+
+Narration:
+"The pupil controls how much light enters."
+
+Visual:
+Pupil dilation and constriction.
+
+Animation:
+Smooth iris movement.
+
+Continue for the entire script.
+
+The AI should understand that scenes must correspond to the narration.
+
+AI output requirements
+
+The AI must generate structured JSON, not arbitrary prose.
+
+Use a validated scene schema.
+
+Example:
+
+{
+"scene_id": "scene_001",
+"duration": 6,
+"engine": "threejs",
+"visual_type": "anatomical_3d",
+"description": "A realistic human eyeball rotating slowly",
+"objects": [],
+"camera": {
+"type": "perspective",
+"movement": "slow_push_in"
+},
+"animations": [],
+"narration": "Your eyes receive light from the world around you."
+}
+
+Validate all generated data before adding it to the project.
+
+If the AI returns invalid JSON, attempt correction and validation rather than crashing.
+
+Do not automatically overwrite existing scenes without confirmation.
+
+AI provider architecture
+
+Create a provider abstraction.
+
+Support configuration for:
+
+- Gemini API.
+- OpenAI-compatible APIs.
+- Other compatible providers.
+
+Use secure API configuration.
+
+The application must remain usable in manual mode if no AI provider is configured.
+
+---
+
+8. REUSABLE 2D ANIMATION LIBRARY
+
+Create a component-based 2D animation system.
+
+Initial components:
+
+Typography
+
+- Fade-in text.
+- Typewriter text.
+- Word-by-word reveal.
+- Letter-by-letter reveal.
+- Pop-up title.
+- Floating text.
+- Text tracking animation.
+- Highlighted keywords.
+
+Shapes
+
+- Animated circles.
+- Animated rectangles.
+- Arrows.
+- Lines.
+- Connecting paths.
+- Animated diagrams.
+- Flowcharts.
+- Progress indicators.
+
+Educational graphics
+
+- Labels.
+- Callout bubbles.
+- Anatomical labels.
+- Numbered steps.
+- Comparison layouts.
+- Timeline graphics.
+- Scientific diagrams.
+
+Motion graphics
+
+- Zoom.
+- Pan.
+- Rotate.
+- Scale.
+- Bounce.
+- Spring.
+- Fade.
+- Slide.
+- Mask reveal.
+- Path animation.
+
+Every component should have configurable properties.
+
+Example:
+
+{
+"type": "animated_text",
+"text": "THE HUMAN BRAIN",
+"animation": "word_reveal",
+"start": 0,
+"duration": 2,
+"style": {
+"fontSize": 64,
+"color": "#FFFFFF",
+"weight": 700
+}
+}
+
+Build a library that can be extended without rewriting the timeline engine.
+
+---
+
+9. THREE.JS 3D EDITOR
+
+Build a functional 3D viewport.
+
+The user must be able to import 3D assets and place them into scenes.
+
+Model support
+
+Prioritize:
+
+- GLB.
+- GLTF.
+- OBJ if practical.
+
+Allow drag-and-drop importing.
+
+Display imported models in a model library.
+
+Object controls
+
+For every selected model:
+
+- Position X/Y/Z.
+- Rotation X/Y/Z.
+- Scale X/Y/Z.
+- Visibility.
+- Opacity where supported.
+- Material controls.
+- Basic color adjustment.
+
+Camera
+
+Support:
+
+- Perspective camera.
+- Orthographic camera.
+- Camera position.
+- Camera rotation.
+- Field of view.
+- Target position.
+- Camera keyframes.
+
+Lighting
+
+Support:
+
+- Ambient light.
+- Directional light.
+- Point light.
+- Spot light.
+- Hemisphere light.
+
+Allow intensity and color adjustments.
+
+Animation
+
+Support:
+
+- Object rotation.
+- Translation.
+- Scale.
+- Opacity.
+- Camera movement.
+- Basic imported model animations.
+- Keyframe-based movement.
+
+Example:
+
+A brain model rotates 360 degrees over 8 seconds while the camera slowly moves closer.
+
+Another example:
+
+An eyeball remains stationary while the camera moves from a frontal view to a side cross-sectional view.
+
+Use deterministic animation based on the current frame or timestamp.
+
+The same frame must produce the same visual result when rendered repeatedly.
+
+This is essential for video rendering.
+
+---
+
+10. TIMELINE EDITOR
+
+Build a real multitrack timeline.
+
+Initial track types:
+
+- Video.
+- 2D graphics.
+- 3D scenes.
+- Text.
+- Images.
+- Audio.
+- Narration.
+- Effects.
+
+Users should be able to:
+
+- Move clips.
+- Resize clips.
+- Change start time.
+- Change duration.
+- Delete clips.
+- Duplicate clips.
+- Reorder tracks.
+- Mute tracks.
+- Hide tracks.
+- Lock tracks.
+
+Implement a visible playhead.
+
+Implement playback and scrubbing.
+
+Implement basic snapping.
+
+Implement zoom in and out.
+
+Implement undo and redo.
+
+Keyframes
+
+Create a basic keyframe system.
+
+Support keyframes for:
+
+- Position.
+- Rotation.
+- Scale.
+- Opacity.
+- Camera properties.
+- Text properties.
+
+Provide interpolation:
+
+- Linear.
+- Ease in.
+- Ease out.
+- Ease in-out.
+
+The timeline must represent actual project data, not merely a visual illustration.
+
+---
+
+11. AUDIO SYSTEM
+
+Support:
+
+- Audio file importing.
+- MP3.
+- WAV.
+- AAC where browser-supported.
+
+Users should be able to:
+
+- Add narration.
+- Add background music.
+- Add sound effects.
+- Move audio clips.
+- Trim audio.
+- Adjust volume.
+- Fade in.
+- Fade out.
+- Mute.
+- Preview audio.
+
+Create waveform visualization.
+
+Support synchronization between narration and scenes.
+
+Example:
+
+Narration lasts 42 seconds.
+
+The AI creates six scenes whose total duration is approximately 42 seconds.
+
+The user can manually adjust timing.
+
+Do not assume that every scene must have equal duration.
+
+---
+
+12. AUTOMATIC CAPTION SYSTEM
+
+Create a caption editor.
+
+Support:
+
+- Manual subtitles.
+- Imported SRT.
+- Imported VTT.
+- Editable subtitle timing.
+- Caption positioning.
+- Font size.
+- Font family.
+- Color.
+- Outline.
+- Background.
+- Text alignment.
+
+Allow users to generate caption timing from provided narration text and timing information.
+
+Do not pretend to perform speech recognition unless a real speech-recognition provider is connected.
+
+Example subtitle:
+
+00:00:02.000 --> 00:00:04.500
+
+"Your brain controls almost everything your body does."
+
+Support export with burned-in subtitles.
+
+---
+
+13. ASSET LIBRARY
+
+Create an asset manager.
+
+Asset categories:
+
+- 3D models.
+- Images.
+- Videos.
+- Audio.
+- Fonts.
+- 2D graphics.
+- Templates.
+
+Users should be able to:
+
+- Import files.
+- Preview assets.
+- Rename assets.
+- Delete assets.
+- Search assets.
+- Filter by category.
+- View metadata.
+
+For 3D models, display a preview where possible.
+
+Do not automatically upload user assets to external services.
+
+Keep local assets local unless the user explicitly configures cloud storage.
+
+Create an extensible architecture for future external asset providers.
+
+---
+
+14. VISUAL STYLE PRESETS
+
+Create presets that control the appearance of scenes.
+
+Initial presets:
+
+Scientific explainer
+
+- Clean backgrounds.
+- Anatomical models.
+- Precise labels.
+- Subtle motion.
+- Educational typography.
+
+Flat vector
+
+- Simple geometric illustrations.
+- Clean shapes.
+- Limited color palettes.
+- Smooth movement.
+
+Minimal motion graphics
+
+- Typography.
+- Geometric shapes.
+- Elegant transitions.
+- Simple compositions.
+
+3D presentation
+
+- 3D objects.
+- Controlled lighting.
+- Camera movement.
+- Professional composition.
+
+Comic explainer
+
+- Bold outlines.
+- Speech bubbles.
+- Dynamic movement.
+- Illustrated characters.
+
+Realistic educational
+
+- Detailed models.
+- Natural lighting.
+- Close-up camera movements.
+- Scientific visualization.
+
+Each preset should provide defaults, not lock the user into a particular design.
+
+---
+
+15. RENDERING ARCHITECTURE
+
+Create a unified rendering interface.
+
+The application should not care which engine is responsible for rendering a particular scene.
+
+Use a common interface similar to:
+
+Renderer:
+
+- initialize()
+- loadScene()
+- updateFrame()
+- renderFrame()
+- dispose()
+
+Implement separate adapters for:
+
+1. Remotion.
+2. Three.js.
+3. Image/video-based scenes.
+
+Create a project-level rendering orchestrator.
+
+It should:
+
+1. Read project settings.
+2. Validate scenes.
+3. Determine which renderer each scene requires.
+4. Render scenes in the correct order.
+5. Synchronize audio.
+6. Apply transitions.
+7. Combine scenes.
+8. Export the finished video.
+
+Do not create a fake unified renderer that only displays previews.
+
+Where browser limitations prevent direct high-quality export, clearly communicate that and offer a real alternative.
+
+---
+
+16. EXPORT SYSTEM
+
+Support these output presets:
+
+Preset| Resolution
+YouTube landscape| 1920×1080
+YouTube vertical| 1080×1920
+Square| 1080×1080
+HD preview| 1280×720
+
+Frame rates:
+
+- 24 FPS.
+- 30 FPS.
+- 60 FPS.
+
+Allow users to select export quality.
+
+Implement:
+
+- Export progress.
+- Render queue.
+- Cancel where supported.
+- Error reporting.
+- Output file naming.
+- MP4 where the selected rendering pipeline supports it.
+- WebM as an alternative where appropriate.
+
+Do not label an unsupported format as available.
+
+The user must be able to download the finished file.
+
+If a browser-only rendering pipeline cannot handle a particular project, provide a clear explanation rather than silently failing.
+
+---
+
+17. RENDER QUEUE
+
+Create a render management interface.
+
+Display:
+
+- Project name.
+- Status.
+- Progress.
+- Resolution.
+- Frame rate.
+- Estimated remaining time where measurable.
+- Output format.
+
+Statuses:
+
+- Queued.
+- Preparing.
+- Rendering.
+- Encoding.
+- Completed.
+- Failed.
+- Cancelled.
+
+Support multiple queued projects where browser resources permit.
+
+Do not run multiple memory-intensive render jobs simultaneously by default.
+
+Add resource-conscious rendering settings.
+
+---
+
+18. TEMPLATE SYSTEM
+
+Create a template library.
+
+Initial templates should include:
+
+1. Science explainer.
+2. Educational presentation.
+3. Anatomy explainer.
+4. Product showcase.
+5. Social media short.
+6. Text-based storytelling.
+7. Infographic animation.
+8. 3D object presentation.
+
+Each template should contain real editable project data.
+
+A template should be a starting point, not a static screenshot.
+
+Include at least three fully functional demonstration templates.
+
+---
+
+19. EXAMPLE PROJECTS
+
+Create three complete demonstration projects.
+
+These projects are important because they demonstrate that the application actually works.
+
+Example A: Human Eye Explainer
+
+Format: 9:16.
+
+Duration: approximately 30 seconds.
+
+Scenes:
+
+1. Introduction with animated title.
+2. 3D eyeball rotation.
+3. Cornea and pupil explanation.
+4. Lens focusing light.
+5. Retina visualization.
+6. Closing educational summary.
+
+Use 2D labels combined with 3D models.
+
+If no 3D asset is available, use a clearly identified procedural or illustrative fallback.
+
+Example B: Solar System
+
+Format: 16:9.
+
+Scenes:
+
+1. Animated title.
+2. Sun visualization.
+3. Planet orbit demonstration.
+4. Relative planet scale illustration.
+5. Closing title.
+
+Use Three.js for the 3D scene.
+
+Use Remotion for titles and transitions.
+
+Example C: Typography Motion Graphics
+
+Format: 9:16.
+
+Duration: 15 seconds.
+
+Scenes:
+
+1. Large title enters.
+2. Words appear sequentially.
+3. Keywords change color.
+4. Geometric elements animate.
+5. Final title exits.
+
+Use Remotion.
+
+All three projects must be editable.
+
+---
+
+20. USER EXPERIENCE AND ERROR HANDLING
+
+Make the application understandable.
+
+First-time users should see a useful onboarding experience.
+
+Provide:
+
+- Create project.
+- Start from template.
+- Import project.
+- Open existing project.
+
+Use tooltips for unfamiliar controls.
+
+Show meaningful errors.
+
+Examples:
+
+"Unable to load this GLB model. The file may be corrupted or unsupported."
+
+"Your browser does not support this export configuration."
+
+"AI provider is not configured. You can continue editing manually."
+
+"Project saved successfully."
+
+Avoid generic error messages.
+
+Protect against accidental project deletion.
+
+Warn users before leaving an unsaved project if automatic saving has failed.
+
+---
+
+21. PERFORMANCE
+
+The application must be resource-conscious.
+
+Optimize for ordinary desktop computers.
+
+Important requirements:
+
+- Lazy-load heavy modules.
+- Avoid loading Three.js when unnecessary.
+- Dispose of unused geometries and materials.
+- Release WebGL resources.
+- Avoid unnecessarily large React component trees.
+- Use efficient timeline updates.
+- Avoid rendering every scene simultaneously.
+- Cache appropriate assets.
+- Use preview quality settings.
+
+Provide:
+
+- Draft preview.
+- Normal preview.
+- High-quality export.
+
+Do not attempt to load all imported 3D models into memory simultaneously.
+
+---
+
+22. SECURITY AND DATA MANAGEMENT
+
+Implement sensible security.
+
+- Validate imported file types.
+- Limit unsafe file handling.
+- Never execute arbitrary imported scripts.
+- Keep API keys out of frontend source.
+- Avoid exposing sensitive project information.
+- Validate AI-generated scene data.
+- Handle invalid JSON safely.
+- Do not trust imported project files.
+- Sanitize user-provided text where appropriate.
+
+If a backend is added, use proper authentication and authorization.
+
+---
+
+23. TESTING REQUIREMENTS
+
+Do not consider the application complete merely because it compiles.
+
+Test the following:
+
+Project management
+
+- Create a project.
+- Save it.
+- Reload the application.
+- Open the saved project.
+- Duplicate it.
+- Delete it.
+
+Scene management
+
+- Add a scene.
+- Duplicate a scene.
+- Reorder scenes.
+- Change duration.
+- Delete a scene.
+
+2D
+
+- Create text.
+- Animate text.
+- Preview animation.
+- Change timing.
+
+3D
+
+- Import a GLB.
+- Display a model.
+- Move the model.
+- Rotate the model.
+- Change the camera.
+- Preview animation.
+
+Timeline
+
+- Move a clip.
+- Resize a clip.
+- Add a keyframe.
+- Scrub the playhead.
+- Undo and redo.
+
+Audio
+
+- Import audio.
+- Play audio.
+- Change volume.
+- Move audio clip.
+
+Export
+
+- Export a small test project.
+- Verify that the resulting file exists.
+- Verify that it is playable.
+- Verify its duration and dimensions.
+
+If a feature cannot be tested in the current environment, explicitly identify it as unverified.
+
+---
+
+24. IMPLEMENTATION ORDER
+
+Follow this order.
+
+Do not spend the entire development session polishing the homepage.
+
+Phase 1 — Foundation
+
+- Initialize the application.
+- Create the design system.
+- Build navigation.
+- Implement project management.
+- Implement persistent storage.
+- Create the editor layout.
+
+Phase 2 — Core editor
+
+- Create the scene system.
+- Create the timeline.
+- Implement playhead and playback.
+- Implement basic editing.
+- Implement undo and redo.
+
+Phase 3 — Rendering
+
+- Integrate Remotion.
+- Create 2D animation components.
+- Integrate Three.js.
+- Create the 3D viewport.
+- Implement deterministic animation.
+
+Phase 4 — Media
+
+- Implement asset importing.
+- Implement audio tracks.
+- Implement caption editor.
+- Implement model management.
+
+Phase 5 — AI
+
+- Implement AI provider configuration.
+- Implement script-to-scene generation.
+- Implement JSON validation.
+- Implement AI scene planning.
+
+Phase 6 — Export
+
+- Implement render orchestration.
+- Implement supported export paths.
+- Implement render queue.
+- Test actual output.
+
+Phase 7 — Polish
+
+- Improve usability.
+- Fix bugs.
+- Optimize performance.
+- Test demonstration projects.
+- Document limitations.
+
+If time is limited, prioritize the core editor, persistence, real scene rendering, and a working export path over peripheral features.
+
+---
+
+25. ACCEPTANCE CRITERIA
+
+The product should not be considered complete unless the following minimum conditions are satisfied:
+
+1. The application opens without runtime errors.
+2. A user can create and save projects.
+3. Projects survive browser refresh.
+4. The user can create and edit multiple scenes.
+5. The 2D animation system produces actual animations.
+6. The 3D viewport can load and manipulate a real GLB model.
+7. The timeline represents real project data.
+8. Audio can be imported and played.
+9. The AI assistant can produce validated scene plans when configured.
+10. At least one complete example project can be previewed.
+11. A supported rendering pipeline can produce a real downloadable video.
+12. Major controls are functional.
+13. Errors are handled gracefully.
+14. The application has no known critical runtime errors.
+
+---
+
+26. DOCUMENTATION AND DELIVERY
+
+Create the following documentation:
+
+- README.md.
+- ARCHITECTURE.md.
+- FEATURES.md.
+- DEVELOPMENT.md.
+- RENDERING.md.
+- KNOWN_LIMITATIONS.md.
+
+Document:
+
+- Installation.
+- Development startup.
+- Build instructions.
+- API configuration.
+- Rendering architecture.
+- Project format.
+- Asset management.
+- Known browser limitations.
+
+Create a clear feature completion checklist.
+
+Do not claim that a feature is complete when it is only represented by a UI element.
+
+---
+
+27. AUTONOMOUS EXECUTION INSTRUCTIONS
+
+This section is especially important.
+
+You have been given a complete product specification.
+
+Do not respond with a development plan and wait for approval.
+
+Begin implementation immediately.
+
+Work through the phases in order.
+
+After completing a phase:
+
+1. Inspect the generated code.
+2. Run the application.
+3. Identify errors.
+4. Fix errors.
+5. Test the relevant functionality.
+6. Continue to the next phase.
+
+If you encounter an error:
+
+- Read the actual error.
+- Identify the underlying cause.
+- Fix the cause.
+- Retest.
+- Do not repeatedly apply random changes.
+
+If you encounter a missing dependency:
+
+- Check whether it is necessary.
+- Install or replace it appropriately.
+- Ensure compatibility.
+
+If you encounter browser limitations:
+
+- Implement an appropriate fallback.
+- Keep the architecture extensible.
+
+Do not waste time repeatedly redesigning components that already work.
+
+Do not spend excessive time explaining your work to the user.
+
+Prioritize code implementation and verification.
+
+Maintain a persistent development checklist so progress is not lost between tasks.
+
+If the environment has a time or execution limit, use the remaining time to leave the application in the strongest working state possible.
+
+Before finishing:
+
+- Run a production build.
+- Run available tests.
+- Fix critical errors.
+- Test the main workflow.
+- Verify the example projects.
+- Verify the export functionality where possible.
+- Update the documentation.
+- Provide a concise delivery report.
+
+The final delivery report must contain:
+
+1. What was built.
+2. What actually works.
+3. What was tested.
+4. What remains incomplete.
+5. How to run the application.
+6. How to configure AI services.
+7. Known limitations.
+
+FINAL INSTRUCTION:
+
+Build MotionForge Studio as a real, modular, extensible video production application.
+
+Do not optimize for an impressive screenshot.
+
+Optimize for a user opening the application, creating a project, importing assets, generating scenes, editing animations, previewing the video, and exporting an actual finished video.
+
+Start building now. Do not wait for further instructions.

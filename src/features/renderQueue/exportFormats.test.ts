@@ -25,11 +25,21 @@ describe('Render Queue Export Formats & WebCodecs Helpers', () => {
     assert.equal(frame10.duration, 33333);
   });
 
-  it('exposes 1080p, 720p, and 1080x1920 Shorts resolution presets', () => {
+  it('exposes YouTube, fast HD, Shorts/Reels, and square resolution presets', () => {
     const ids = EXPORT_RESOLUTION_PRESETS.map((p) => p.id);
     assert.ok(ids.includes('1080p'));
     assert.ok(ids.includes('720p'));
     assert.ok(ids.includes('shorts'));
+    assert.ok(ids.includes('square'));
+    assert.deepEqual(
+      EXPORT_RESOLUTION_PRESETS.map(({ width, height }) => [width, height]),
+      [
+        [1920, 1080],
+        [1280, 720],
+        [1080, 1920],
+        [1080, 1080],
+      ],
+    );
   });
 
   it('prioritizes WebCodecs MP4 first and keeps MediaRecorder WebM selectable', () => {
@@ -41,6 +51,7 @@ describe('Render Queue Export Formats & WebCodecs Helpers', () => {
     assert.equal(options[0].extension, 'mp4');
     assert.equal(options[1].engine, 'mediarecorder');
     assert.equal(options[1].extension, 'webm');
+    assert.match(options[1].label, /MediaRecorder/);
   });
 
   it('automatically falls back to WebM options when WebCodecs is unavailable', () => {

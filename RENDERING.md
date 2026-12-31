@@ -4,8 +4,8 @@ MotionForge Studio uses a single unified compositing pipeline for both live view
 
 ## 1. Unified `SceneRenderer` Architecture
 
-- **`ThreeSceneRenderer`** (`src/shared/rendering/threeSceneRenderer.ts`): Renders 3D models (`procedural_eyeball`, `procedural_solar_system`, `procedural_brain`, `procedural_sculpture`, and imported `.glb`/`.gltf`/`.obj` blobs) onto an offscreen WebGL canvas using `THREE.WebGLRenderer`, ACES filmic tone mapping, and `RoomEnvironment` PBR IBL lighting.
-- **`Canvas2DRenderer`** (`src/shared/rendering/canvas2DRenderer.ts`): Renders deterministic 2D backgrounds, typography presets, geometric shapes, educational diagrams, image/video layers, and burn-in captions using Remotion-compatible `interpolateRange`, `evaluateSpring`, and cubic easing curves.
+- **`ThreeSceneRenderer`** (`src/shared/rendering/threeSceneRenderer.ts`): Renders procedural eye, solar system, brain, sculpture, DNA helix, and atom rigs, plus imported `.glb`/`.gltf`/`.obj` blobs, using ACES filmic tone mapping, `RoomEnvironment`, and a three-point studio rig. Model scenes also receive a subtle floor grid.
+- **`Canvas2DRenderer`** (`src/shared/rendering/canvas2DRenderer.ts`): Renders deterministic 2D backgrounds, typography presets, geometric shapes, animated lower-thirds and callout pointers, educational diagrams, image/video layers, and burn-in captions using Remotion-compatible `interpolateRange`, `evaluateSpring`, and cubic easing curves.
 - **`ProjectCompositor`** (`src/shared/rendering/compositor.ts`):
   1. Resolves active scene and local timestamp via `resolveSceneAtTime(project, timeSec)`.
   2. Computes active scene transitions (`cut`, `fade`, `cross_dissolve`, `slide_left`, `slide_right`, `zoom`, `wipe`) by rendering outgoing and incoming frames onto staging canvases and compositing them cleanly.

@@ -113,9 +113,13 @@ export async function requestAiScenePlan(payload: {
     throw new Error('AI backend is unreachable. MotionForge Studio remains fully operational in local mode.');
   }
 
+  if (res.status === 404) {
+    cachedStaticFallback = true;
+    throw new Error('No AI backend detected (static hosting mode). Use the Manual Editor or Code Editor.');
+  }
+
   const contentType = res.headers.get('content-type') || '';
   if (!contentType.toLowerCase().includes('application/json')) {
-    if (res.status === 404) cachedStaticFallback = true;
     throw new Error('No AI backend detected (static hosting mode). Use the Manual Editor or Code Editor.');
   }
 

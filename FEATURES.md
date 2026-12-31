@@ -9,9 +9,9 @@
 | **Scenes** | 7 transitions (`cut`, `fade`, `cross_dissolve`, `slide_left`, `slide_right`, `zoom`, `wipe`) | Implemented | Rendered deterministically in `ProjectCompositor` |
 | **Scenes** | 6 visual style presets | Implemented | Applied per project or per scene |
 | **2D Motion** | Deterministic interpolation, easing, and spring math | Implemented | Remotion-compatible frame curves; unit tested |
-| **2D Motion** | 8 typography presets, 8 shapes, 7 educational graphics | Implemented | Rendered identically in preview and video export |
-| **3D Viewport** | Three.js PBR WebGL renderer with `RoomEnvironment` | Implemented | Automatic software-WebGL detection and pacing |
-| **3D Viewport** | Procedural composite 3D models (Eye, Solar System, Brain, Sculpture) | Implemented | Multi-part animated `THREE.Group` rigs |
+| **2D Motion** | 8 typography presets, 8 shapes, 8 educational graphics | Implemented | Includes animated lower-thirds and callout pointers; preview/export parity |
+| **3D Viewport** | Three.js PBR renderer with `RoomEnvironment` and studio lighting | Implemented | Automatic software-WebGL detection and pacing |
+| **3D Viewport** | Procedural 3D models (Eye, Solar System, Brain, Sculpture, DNA, Atom) | Implemented | Multi-part animated `THREE.Group` rigs |
 | **3D Viewport** | Local `.glb`, `.gltf`, `.obj` import & preview modal | Implemented | Loaded from IndexedDB blobs via `GLTFLoader` / `OBJLoader` |
 | **3D Viewport** | Perspective/Orthographic camera, 5 light types, orbit drag | Implemented | Editable via Inspector & drag-to-orbit on 3D scenes |
 | **Timeline** | 6 tracks (Video, 3D, 2D, Text, Narration, Audio) | Implemented | Visibility, mute, lock, reorder up/down |

@@ -1,63 +1,76 @@
-# MotionForge Studio (v1.0)
+# MotionForge Studio
 
-MotionForge Studio is a standalone, offline-first browser-based hybrid video production studio that works **without any AI API keys**. It combines deterministic 2D motion graphics, Three.js 3D scenes, multitrack timeline editing, Web Audio API synchronization, SRT/VTT captions, local IndexedDB persistence, a dedicated Code / Pseudocode / Sandboxed JS-TS Editor, optional server-side AI scene generation, and real browser video export.
+[![CI](https://github.com/tawhid110/motionforge-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tawhid110/motionforge-studio/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen.svg)](https://tawhid110.github.io/motionforge-studio/)
 
-## Three Independent Creation Modes (Shared Unified Scene Format)
+<!-- TODO: Add 15s demo GIF / screenshot here -->
 
-1. **Manual Video Editor (100% Local & Offline)**: Create scenes, add text/shapes/educational graphics, import images and `.glb`/`.gltf`/`.obj` 3D models, animate with keyframes & camera movements, edit timelines, mix audio, add transitions/captions, preview, and export real videos.
-2. **Code / Pseudocode / Sandboxed JS-TS / JSON Editor (100% Local & Offline)**:
-   - Write structured MotionForge Pseudocode (`PROJECT`, `FORMAT`, `FPS`, `SCENE ... END`, `BACKGROUND`, `TEXT`, `ANIMATE`, `MODEL`, `ROTATE`, `CAMERA`, `CALLOUT`, `TRANSITION`, `NARRATION`) with line-numbered validation diagnostics and round-trip serialization.
-   - Author JavaScript/TypeScript scene scripts executed strictly inside an isolated opaque-origin sandboxed `<iframe>` (`sandbox="allow-scripts"`, CSP blocking network/DOM/storage, 1.8s hard timeout).
-   - Import and export structured JSON projects directly into the shared studio format.
-3. **Optional AI Assistant**: Strictly decoupled and disabled by default in local-first mode. If no AI credentials are configured, the studio displays a clear "AI not configured" status while every editing, scripting, 3D rendering, and video export capability remains 100% operational.
+**Create animated explainers in your browser.** MotionForge Studio brings a visual timeline, a small pseudocode DSL, procedural Three.js scenes, and local video export together in a modular, local-first editor. Core editing works without an account, AI key, or network connection.
 
-## Core Capabilities
+**[Open the live demo](https://tawhid110.github.io/motionforge-studio/)**
 
-- **Project Management**: Local IndexedDB persistence with automatic saves, manual save, duplicate, delete with confirmation, and full JSON backup export/import.
-- **Multi-Scene Hybrid Workspace**: Combine 2D motion graphics, Three.js 3D scenes, and mixed 2D+3D composited scenes with configurable durations, 7 transitions, and 6 visual style presets.
-- **Deterministic 2D Motion Graphics**: Frame-accurate Remotion-compatible interpolation (`interpolateRange`, `evaluateSpring`, cubic easing) powering 8 typography animations, 8 geometric shapes, and 7 educational diagram elements.
-- **Three.js 3D Viewport**: Procedural composite 3D models (anatomical Human Eye, orbiting Solar System, Neural Brain, Kinetic Sculpture), local `.glb`/`.gltf`/`.obj` model import, perspective/orthographic camera rigs, 5 light types, and keyframed 3D transforms.
-- **Multitrack Timeline**: Six-track timeline (Video, 3D Scenes, 2D Graphics, Text, Narration, Audio) with drag-move, drag-resize, snap-to-grid, zoom, playhead scrubbing, audio waveforms, track visibility/mute/lock/reorder, and 40-step Undo/Redo.
-- **Audio & Captions**: Local MP3/WAV/AAC audio import with waveform visualization, volume/fade-in/fade-out controls, manual caption editor, SRT/VTT import/export, narration-to-timed-caption generation, and video burn-in styling.
-- **Real Browser Video Export**: Sequential render queue using Canvas `captureStream()` + Web Audio mix + `MediaRecorder` producing real, downloadable WebM or MP4 video files directly in the browser.
+## What you can make
 
-## Pre-Seeded Demonstration Projects
+- **Visual timeline:** Build scenes, keyframe objects, arrange layers, edit audio, and add captions.
+- **Pseudocode DSL:** Describe scenes in a readable format with line-based diagnostics and round-trip serialization.
+- **2D + Three.js:** Combine animated titles and diagrams with procedural 3D models and imported local assets.
+- **Offline export:** Render locally to H.264 MP4 with WebCodecs when supported, or choose WebM via MediaRecorder.
+- **Shareable projects:** Encode playable project data into a URL with no sharing backend.
+- **Optional AI:** AI scene generation is optional; editing, preview, and export remain available in local-only mode.
 
-1. **Human Eye Explainer** (`1080×1920`, 9:16, 30 FPS, ~30s, 5 scenes) — Hybrid 3D anatomical eyeball + 2D callout diagrams + synchronized narration captions.
-2. **Solar System Explorer** (`1920×1080`, 16:9, 30 FPS, 25s, 4 scenes) — Three.js orbiting planets + 2D educational telemetry cards.
-3. **Typography Motion Graphics** (`1080×1920`, 9:16, 30 FPS, 15s, 3 scenes) — Deterministic 2D kinetic typography showcase.
-
-## Quick Start
+## Quick start
 
 ```bash
 npm install
 npm run dev
+npm test
+npm run build
 ```
 
-Open `http://localhost:3000`. All editing, 3D rendering, timeline manipulation, IndexedDB persistence, and browser video export work locally without requiring an external database or AI key.
+Open the local URL printed by the dev server (usually `http://localhost:3000`). No environment variables or AI credentials are required for local editing and export.
 
-## Configuring Server-Side AI (Optional)
+## A tiny MotionForge project
 
-Set environment variables on the server (see `.env.example`):
-
-```bash
-GEMINI_API_KEY="your-gemini-api-key"
+```text
+PROJECT "Motion Poster"
+FORMAT 16:9
+FPS 30
+SCENE "Opening" DURATION 6
+BACKGROUND "#101827"
+TEXT "MAKE IT MOVE"
+ANIMATE TEXT WORD_REVEAL DURATION 1.5
+MODEL "procedural:atom"
+CAMERA ZOOM_IN DURATION 2
+END
 ```
 
-Optional OpenAI-compatible server proxy:
+## Architecture
 
-```bash
-OPENAI_COMPAT_BASE_URL="https://your-provider.example/v1"
-OPENAI_COMPAT_API_KEY="your-provider-key"
-OPENAI_COMPAT_MODEL="gpt-4o-mini"
+```mermaid
+flowchart LR
+  UI[React studio] --> Features[Editor, code, templates, render queue]
+  Features --> Schema[Shared Project / Scene schema]
+  Schema --> Store[Zustand state]
+  Store --> DB[(IndexedDB, local projects and assets)]
+  Features --> Render[Canvas 2D + Three.js]
+  Render --> Export[WebCodecs MP4 or MediaRecorder WebM]
+  Features -. optional .-> AI[AI API]
 ```
 
-Credentials are read strictly server-side in `server.ts` and are never exposed or requested in the browser UI.
+## How it compares
 
-## Further Documentation
+| | MotionForge Studio | Typical cloud editor |
+|---|---|---|
+| Editing data | Stored locally in the browser | Often stored in a hosted workspace |
+| Offline workflow | Core editing and preview work locally | Commonly requires a network connection |
+| Share workflow | Self-contained project URL | Commonly account or service dependent |
+| Getting started | Browser plus Node.js for development | May require an account or desktop install |
 
-- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Modular feature-based structure and data flow
-- [`FEATURES.md`](./FEATURES.md) — Verified feature matrix and completion status
-- [`RENDERING.md`](./RENDERING.md) — Unified 2D/3D compositor and `MediaRecorder` export pipeline
-- [`DEVELOPMENT.md`](./DEVELOPMENT.md) — Development workflow, unit tests, and scripts
-- [`KNOWN_LIMITATIONS.md`](./KNOWN_LIMITATIONS.md) — Explicit v1.0 constraints and browser codec notes
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development checks and pull request workflow. Bug reports and feature ideas are welcome through the [issue tracker](https://github.com/tawhid110/motionforge-studio/issues).
+
+## License
+
+MotionForge Studio is available under the [MIT License](LICENSE).

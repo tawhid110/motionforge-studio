@@ -74,13 +74,16 @@ export type EducationalKind =
   | 'numbered_step'
   | 'comparison'
   | 'timeline_graphic'
-  | 'scientific_diagram';
+  | 'scientific_diagram'
+  | 'lower_third';
 
 export type ProceduralModelKind =
   | 'procedural_eyeball'
   | 'procedural_solar_system'
   | 'procedural_brain'
   | 'procedural_sculpture'
+  | 'procedural_dna_helix'
+  | 'procedural_atom'
   | 'imported_glb'
   | 'imported_obj';
 

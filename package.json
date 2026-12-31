@@ -8,6 +8,7 @@
     "start": "node server.ts",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "tsx --test src/features/aiGenerator/*.test.ts src/features/codeEditor/*.test.ts src/features/editor/*.test.ts src/features/projects/*.test.ts src/features/renderQueue/*.test.ts src/features/templates/*.test.ts src/shared/animation/*.test.ts src/shared/captions/*.test.ts src/shared/rendering/*.test.ts src/shared/storage/*.test.ts src/shared/store/*.test.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },
@@ -31,7 +32,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",

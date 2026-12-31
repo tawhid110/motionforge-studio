@@ -119,6 +119,37 @@ END`);
     assert.equal(reparsed.project.scenes.length, 1);
   });
 
+  it('round-trips DNA, atom, and lower-third instructions', () => {
+    const initial = parsePseudocodeToProject(`PROJECT "Science Short"
+SCENE "Molecules" DURATION 6
+MODEL "procedural:dna_helix"
+MODEL "procedural:atom"
+LOWER_THIRD "DNA STRUCTURE" "Two strands, paired bases" AT 8,82
+END`);
+    assert.equal(initial.ok, true);
+    assert.ok(initial.project);
+    const originalObjects = initial.project.scenes[0].objects;
+    assert.deepEqual(
+      originalObjects.filter((object) => object.kind === 'model3d').map((object) => object.kind === 'model3d' ? object.modelKind : ''),
+      ['procedural_dna_helix', 'procedural_atom'],
+    );
+    const originalLowerThird = originalObjects.find((object) => object.kind === 'educational');
+    assert.ok(originalLowerThird && originalLowerThird.kind === 'educational');
+    assert.equal(originalLowerThird.educationalKind, 'lower_third');
+
+    const serialized = serializeProjectToPseudocode(initial.project);
+    const reparsed = parsePseudocodeToProject(serialized);
+    assert.equal(reparsed.ok, true);
+    assert.ok(reparsed.project);
+    const roundTrippedLowerThird = reparsed.project.scenes[0].objects.find(
+      (object) => object.kind === 'educational',
+    );
+    assert.ok(roundTrippedLowerThird && roundTrippedLowerThird.kind === 'educational');
+    assert.equal(roundTrippedLowerThird.educationalKind, 'lower_third');
+    assert.equal(roundTrippedLowerThird.x, 8);
+    assert.equal(roundTrippedLowerThird.y, 82);
+  });
+
   it('converts sandboxed ScriptProjectOutput into unified studio scenes', () => {
     const res = convertScriptOutputToProject({
       title: 'Sandboxed Demo',

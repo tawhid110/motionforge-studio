@@ -1,23 +1,65 @@
 # MotionForge Studio
 
+<div align="center">
+
+**Build stunning 2D + 3D animated explainers — without leaving your browser.**
+
+[![Live Demo](https://img.shields.io/badge/OPEN_LIVE_DEMO-9ff0c8?style=for-the-badge&logo=googlechrome&logoColor=101827)](https://tawhid110.github.io/motionforge-studio/)
 [![CI](https://github.com/tawhid110/motionforge-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tawhid110/motionforge-studio/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen.svg)](https://tawhid110.github.io/motionforge-studio/)
 
-<!-- TODO: Add 15s demo GIF / screenshot here -->
+<br/>
 
-**Create animated explainers in your browser.** MotionForge Studio brings a visual timeline, a small pseudocode DSL, procedural Three.js scenes, and local video export together in a modular, local-first editor. Core editing works without an account, AI key, or network connection.
+<img src="public/screenshots/projects.png" alt="MotionForge Studio projects and live demo gallery" width="100%">
 
-**[Open the live demo](https://tawhid110.github.io/motionforge-studio/)**
+</div>
 
-## What you can make
+> A local-first motion graphics studio for visual timelines, procedural 3D, pseudocode, and offline video export.
 
-- **Visual timeline:** Build scenes, keyframe objects, arrange layers, edit audio, and add captions.
-- **Pseudocode DSL:** Describe scenes in a readable format with line-based diagnostics and round-trip serialization.
-- **2D + Three.js:** Combine animated titles and diagrams with procedural 3D models and imported local assets.
-- **Offline export:** Render locally to H.264 MP4 with WebCodecs when supported, or choose WebM via MediaRecorder.
-- **Shareable projects:** Encode playable project data into a URL with no sharing backend.
-- **Optional AI:** AI scene generation is optional; editing, preview, and export remain available in local-only mode.
+## Why MotionForge
+
+| Create | Animate | Export |
+|:---:|:---:|:---:|
+| Start with a project or production template | Keyframe 2D graphics and procedural Three.js models | Render MP4 or WebM locally in your browser |
+| Open your saved work instantly | Script scenes with readable pseudocode | Share projects as self-contained URLs |
+
+## One workspace. Every creative control.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Visual video editor</strong><br/>
+      <sub>Canvas preview, scene layers, inspector controls, and a precision timeline.</sub>
+      <img src="public/screenshots/editor.png" alt="MotionForge visual editor" width="100%">
+    </td>
+    <td width="50%" valign="top">
+      <strong>Production templates</strong><br/>
+      <sub>Jump into human eye, DNA, solar system, and neural brain projects.</sub>
+      <img src="public/screenshots/templates.png" alt="MotionForge production templates" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Code-driven scenes</strong><br/>
+      <sub>Write pseudocode or structured JSON, validate, preview, and build.</sub>
+      <img src="public/screenshots/code-editor.png" alt="MotionForge pseudocode editor" width="100%">
+    </td>
+    <td width="50%" valign="top">
+      <strong>Local render queue</strong><br/>
+      <sub>Queue exports and render to H.264 MP4 or WebM without uploading your work.</sub>
+      <img src="public/screenshots/export.png" alt="MotionForge render queue" width="100%">
+    </td>
+  </tr>
+</table>
+
+## Built for the full workflow
+
+- **Visual timeline** — Build scenes, arrange layers, keyframe objects, edit audio, and add captions.
+- **Pseudocode DSL** — Describe scenes in a readable format with diagnostics and round-trip serialization.
+- **Hybrid 2D + 3D** — Combine animated titles and diagrams with procedural Three.js models and local assets.
+- **Offline export** — Render H.264 MP4 with WebCodecs when supported, or choose WebM via MediaRecorder.
+- **Shareable projects** — Encode playable project data into a URL with no sharing backend.
+- **Optional AI** — Generate scenes when you choose; editing, preview, and export stay available locally.
 
 ## Quick start
 

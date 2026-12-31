@@ -1,0 +1,40 @@
+MOTIONFORGE STUDIO - COPY & PASTE
+
+Live demo: https://tawhid110.github.io/motionforge-studio/
+GitHub: https://github.com/tawhid110/motionforge-studio
+
+PROJECT SUMMARY
+MotionForge Studio is a local-first browser app for creating animated 2D and 3D
+video explainers. It includes a visual timeline, 3D procedural models, scene
+keyframes, captions, pseudocode editing, production templates, local browser
+storage, shareable project links, and in-browser MP4/WebM video export.
+
+LINKEDIN
+I built MotionForge Studio: a local-first browser studio for creating animated
+2D and 3D explainers.
+
+It combines project templates, a visual timeline, procedural Three.js scenes,
+captions, pseudocode editing, local storage, project sharing, and in-browser
+MP4/WebM export.
+
+Try the live demo:
+https://tawhid110.github.io/motionforge-studio/
+
+Open source:
+https://github.com/tawhid110/motionforge-studio
+
+#WebDevelopment #CreativeCoding #ThreeJS #React #MotionGraphics #OpenSource
+
+FACEBOOK
+I am excited to share MotionForge Studio, a browser-based motion graphics
+studio for creating 2D and 3D animated explainers.
+
+Choose a template or start from scratch, arrange scenes on a timeline, add
+text and 3D models, script scenes with pseudocode, and export your video
+directly in the browser.
+
+Try it here:
+https://tawhid110.github.io/motionforge-studio/
+
+Source code:
+https://github.com/tawhid110/motionforge-studio

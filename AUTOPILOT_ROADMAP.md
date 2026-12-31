@@ -126,15 +126,23 @@
 
 ## Milestone 8: Star-Ready Open-Source Packaging & Pull Request
 
-- [ ] Rewrite `README.md` to be concise, visual, and high-converting:
-  - [ ] Badges (CI, MIT License, Live Demo) and link to `https://tawhid110.github.io/motionforge-studio/`.
-  - [ ] Top hero slot: `<!-- TODO: Add 15s demo GIF / screenshot here -->`.
-  - [ ] Feature highlights (Visual Timeline + Pseudocode DSL + Three.js 3D + Offline MP4/WebM Export + Shareable Links).
-  - [ ] Compact 10-line Pseudocode DSL example, Mermaid architecture overview, and comparison table vs. cloud/heavy editors.
-  - [ ] Clean zero-flag quickstart (`npm install`, `npm run dev`, `npm test`, `npm run build`).
-- [ ] Add `LICENSE` (MIT, 2026 Tawhid Hasan Alif), `CONTRIBUTING.md`, and `.github/ISSUE_TEMPLATE/` (`bug_report.md`, `feature_request.md`).
-- [ ] Final verification: run fresh `npm ci`, `npm run lint`, all unit tests, `npm run build`, and `VITE_BASE_PATH=/motionforge-studio/ npm run build`.
+- [x] Rewrite `README.md` to be concise, visual, and high-converting:
+  - [x] Badges (CI, MIT License, Live Demo) and link to `https://tawhid110.github.io/motionforge-studio/`.
+  - [x] Top hero slot: `<!-- TODO: Add 15s demo GIF / screenshot here -->`.
+  - [x] Feature highlights (Visual Timeline + Pseudocode DSL + Three.js 3D + Offline MP4/WebM Export + Shareable Links).
+  - [x] Compact 10-line Pseudocode DSL example, Mermaid architecture overview, and comparison table vs. cloud/heavy editors.
+  - [x] Clean zero-flag quickstart (`npm install`, `npm run dev`, `npm test`, `npm run build`).
+- [x] Add `LICENSE` (MIT, 2026 Tawhid Hasan Alif), `CONTRIBUTING.md`, and `.github/ISSUE_TEMPLATE/` (`bug_report.md`, `feature_request.md`).
+- [x] Final verification: run fresh `npm ci`, `npm run lint`, all unit tests, `npm run build`, and `VITE_BASE_PATH=/motionforge-studio/ npm run build`.
 - [ ] Update `AUTOPILOT_ROADMAP.md` with final summary, push `feat/v1-public-launch`, and open a Pull Request against `main` detailing before/after bundle sizes, total test count, and completed milestones.
+
+### Milestone 8 Verification
+
+- Fresh `npm ci`: passed; 0 vulnerabilities reported (npm printed existing deprecation and install-script approval warnings).
+- `npm run lint`: passed.
+- `npm test`: 49 passed, 0 failed.
+- Default and GitHub Pages base-path builds: passed with 0 build warnings; largest JS chunk is 217.54 kB in both.
+- README DSL example parsed successfully as a one-scene project.
 
 ### Final Summary
 

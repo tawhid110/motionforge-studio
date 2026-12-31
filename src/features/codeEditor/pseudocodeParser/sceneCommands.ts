@@ -100,6 +100,8 @@ export function processSceneCommand(
     }
     state.activeScene!.backgroundColor = firstColor;
     state.activeScene!.backgroundGradientTo = undefined;
+    state.activeScene!.backgroundSpotlight = undefined;
+    state.activeScene!.backgroundParticleCount = undefined;
     const toIndex = tokens.findIndex((token) => token.toUpperCase() === 'TO');
     if (toIndex !== -1) {
       const secondColor = unquote(tokens[toIndex + 1]) ?? tokens[toIndex + 1] ?? '';
@@ -110,6 +112,32 @@ export function processSceneCommand(
           line,
           severity: 'error',
           message: `Invalid gradient hex color "${secondColor}" after TO.`,
+        });
+      }
+    }
+    const spotlightIndex = tokens.findIndex((token) => token.toUpperCase() === 'SPOTLIGHT');
+    if (spotlightIndex !== -1) {
+      const spotlight = unquote(tokens[spotlightIndex + 1]) ?? tokens[spotlightIndex + 1] ?? '';
+      if (isHexColor(spotlight)) {
+        state.activeScene!.backgroundSpotlight = spotlight;
+      } else {
+        state.diagnostics.push({
+          line,
+          severity: 'error',
+          message: `Invalid SPOTLIGHT hex color "${spotlight}".`,
+        });
+      }
+    }
+    const particlesIndex = tokens.findIndex((token) => token.toUpperCase() === 'PARTICLES');
+    if (particlesIndex !== -1) {
+      const count = Number(tokens[particlesIndex + 1]);
+      if (Number.isInteger(count) && count >= 0 && count <= 100) {
+        state.activeScene!.backgroundParticleCount = count;
+      } else {
+        state.diagnostics.push({
+          line,
+          severity: 'error',
+          message: 'BACKGROUND PARTICLES must be an integer between 0 and 100.',
         });
       }
     }

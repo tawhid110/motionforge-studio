@@ -23,10 +23,11 @@ export function serializeProjectToPseudocode(project: Project): string {
 
   for (const scene of project.scenes) {
     lines.push(`SCENE "${scene.name.replace(/"/g, "'")}" DURATION ${scene.duration}`);
+    const backgroundLine = scene.backgroundGradientTo
+      ? `BACKGROUND "${scene.backgroundColor}" TO "${scene.backgroundGradientTo}"`
+      : `BACKGROUND "${scene.backgroundColor}"`;
     lines.push(
-      scene.backgroundGradientTo
-        ? `BACKGROUND "${scene.backgroundColor}" TO "${scene.backgroundGradientTo}"`
-        : `BACKGROUND "${scene.backgroundColor}"`,
+      `${backgroundLine}${scene.backgroundSpotlight ? ` SPOTLIGHT "${scene.backgroundSpotlight}"` : ''}${scene.backgroundParticleCount !== undefined ? ` PARTICLES ${scene.backgroundParticleCount}` : ''}`,
     );
     if (scene.transitionIn.type !== 'cut') {
       lines.push(`TRANSITION ${scene.transitionIn.type.toUpperCase()} DURATION ${scene.transitionIn.duration}`);
@@ -72,6 +73,26 @@ export function serializeProjectToPseudocode(project: Project): string {
         const command = object.educationalKind === 'lower_third' ? 'LOWER_THIRD' : 'CALLOUT';
         lines.push(
           `${command} "${object.title.replace(/"/g, "'")}"${object.subtitle ? ` "${object.subtitle.replace(/"/g, "'")}"` : ''} AT ${Math.round(object.x)},${Math.round(object.y)}`,
+        );
+      } else if (object.kind === 'actor') {
+        lines.push(
+          `ACTOR "${object.actorId.replace(/"/g, "'")}" POSE ${object.pose} FACE ${object.face} AT ${Math.round(object.x)},${Math.round(object.y)} SCALE ${object.scaleX}${object.color ? ` COLOR "${object.color}"` : ''}${object.prop ? ` PROP ${object.prop}` : ''}${object.start > 0 ? ` DELAY ${object.start}` : ''}`,
+        );
+      } else if (object.kind === 'fx') {
+        lines.push(
+          `FX ${object.fxType.toUpperCase()} AT ${Math.round(object.x)},${Math.round(object.y)} COLOR "${object.color}"${object.start > 0 ? ` DELAY ${object.start}` : ''}`,
+        );
+      } else if (object.kind === 'badge') {
+        lines.push(
+          `BADGE "${object.label.replace(/"/g, "'")}" AT ${Math.round(object.x)},${Math.round(object.y)} COLOR "${object.color}" ANIM ${object.animation}${object.start > 0 ? ` DELAY ${object.start}` : ''}`,
+        );
+      } else if (object.kind === 'diagram') {
+        lines.push(
+          `DIAGRAM ${object.diagramType} AT ${Math.round(object.x)},${Math.round(object.y)} SCALE ${object.scaleX} COLOR "${object.color}"`,
+        );
+      } else if (object.kind === 'compare') {
+        lines.push(
+          `COMPARE "${object.leftTitle.replace(/"/g, "'")}" "${object.leftDescription.replace(/"/g, "'")}" VS "${object.rightTitle.replace(/"/g, "'")}" "${object.rightDescription.replace(/"/g, "'")}" AT ${Math.round(object.x)},${Math.round(object.y)}${object.start > 0 ? ` DELAY ${object.start}` : ''}`,
         );
       }
     }

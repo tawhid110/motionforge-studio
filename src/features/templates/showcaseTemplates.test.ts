@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import { validateProjectPayload } from '../../shared/storage/projectValidation';
 import { INSTANT_SHOWCASE_TEMPLATES } from './showcaseTemplates';
 
-describe('Instant 3D Showcase Starter Templates', () => {
-  it('provides 4 valid 6-10 second procedural 3D showcase projects with captions and callouts', () => {
-    assert.equal(INSTANT_SHOWCASE_TEMPLATES.length, 4);
+describe('Instant Showcase Starter Templates', () => {
+  it('preserves the four 3D demos and adds a valid pure-2D comedy short', () => {
+    assert.equal(INSTANT_SHOWCASE_TEMPLATES.length, 5);
 
     const expectedModels = new Set([
       'procedural_eyeball',
@@ -20,11 +20,12 @@ describe('Instant 3D Showcase Starter Templates', () => {
         'DNA Double Helix — Vertical Short',
         'Solar System Orbital Dynamics',
         'Neural Brain Signal Flow',
+        'Brain Pain Comedy (2D)',
       ],
     );
     const seenModels = new Set<string>();
 
-    for (const tpl of INSTANT_SHOWCASE_TEMPLATES) {
+    for (const tpl of INSTANT_SHOWCASE_TEMPLATES.slice(0, 4)) {
       const project = tpl.buildProject();
       const validation = validateProjectPayload(project);
       assert.equal(validation.ok, true, `Template "${tpl.name}" failed schema validation: ${validation.errors.join(', ')}`);
@@ -61,5 +62,17 @@ describe('Instant 3D Showcase Starter Templates', () => {
     assert.equal(aspectRatios['3D Human Eye Anatomy Explainer'], '16:9');
     assert.equal(aspectRatios['Solar System Orbital Dynamics'], '16:9');
     assert.equal(aspectRatios['Neural Brain Signal Flow'], '16:9');
+
+    const comedy = INSTANT_SHOWCASE_TEMPLATES[4];
+    assert.equal(comedy.name, 'Brain Pain Comedy (2D)');
+    assert.equal(comedy.ratioLabel, '9:16');
+    const comedyProject = comedy.buildProject();
+    assert.equal(validateProjectPayload(comedyProject).ok, true);
+    assert.equal(comedyProject.scenes.length, 3);
+    assert.ok(comedyProject.scenes.every((scene) => !scene.objects.some((object) => object.kind === 'model3d')));
+    const comedyKinds = new Set(comedyProject.scenes.flatMap((scene) => scene.objects.map((object) => object.kind)));
+    for (const kind of ['actor', 'fx', 'badge', 'diagram', 'compare'] as const) {
+      assert.ok(comedyKinds.has(kind), `Missing ${kind} in the comedy showcase`);
+    }
   });
 });

@@ -2,6 +2,7 @@ import { evaluateObjectAtTime } from '../animation/interpolation';
 import { dbGetAssetBlob } from '../storage/indexedDb';
 import { Canvas2DEducationalRenderer } from './canvas2DEducationalRenderer';
 import { Canvas2DObjectRenderer } from './canvas2DObjectRenderer';
+import { Canvas2DKineticRenderer } from './canvas2DKineticRenderer';
 import {
   computeCaptionBoxLayout,
   computeEducationalCardPosition,
@@ -29,6 +30,7 @@ export class Canvas2DRenderer {
   private mediaCache = new Map<string, CachedMedia>();
   private objectRenderer = new Canvas2DObjectRenderer();
   private educationalRenderer = new Canvas2DEducationalRenderer();
+  private kineticRenderer = new Canvas2DKineticRenderer();
 
   async preloadSceneMedia(scene: Scene): Promise<void> {
     const mediaObjects = scene.objects.filter(
@@ -64,7 +66,7 @@ export class Canvas2DRenderer {
     );
   }
 
-  renderSceneBackground(ctx: CanvasRenderingContext2D, scene: Scene, w: number, h: number): void {
+  renderSceneBackground(ctx: CanvasRenderingContext2D, scene: Scene, w: number, h: number, time = 0): void {
     if (scene.backgroundGradientTo) {
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, scene.backgroundColor);
@@ -75,19 +77,50 @@ export class Canvas2DRenderer {
     }
     ctx.fillRect(0, 0, w, h);
 
+    const glowColor = scene.backgroundSpotlight ?? '#8FBF9F';
+    const glow = ctx.createRadialGradient(
+      w * (0.72 + Math.sin(time * 0.18) * 0.015),
+      h * (0.32 + Math.cos(time * 0.2) * 0.012),
+      0,
+      w * 0.72,
+      h * 0.32,
+      Math.max(w, h) * 0.72,
+    );
+    const glowStrength = scene.backgroundSpotlight ? 0.17 + Math.sin(time * 1.7) * 0.025 : 0.045 + Math.sin(time * 0.8) * 0.008;
+    glow.addColorStop(0, this.objectRenderer.hexToRgba(glowColor, glowStrength));
+    glow.addColorStop(1, this.objectRenderer.hexToRgba(glowColor, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    const particleCount = scene.backgroundParticleCount ?? 5;
+    ctx.save();
+    for (let index = 0; index < particleCount; index++) {
+      const seed = index * 2.399963;
+      const x = ((0.13 + ((index * 0.61803398875) % 0.78) + Math.sin(time * 0.22 + seed) * 0.018) % 1) * w;
+      const y = ((0.08 + ((index * 0.38196601125) % 0.84) + Math.cos(time * 0.19 + seed) * 0.018) % 1) * h;
+      const radius = (1.2 + (index % 3) * 0.65) * Math.min(w, h) / 1080;
+      ctx.globalAlpha = 0.13 + (Math.sin(time * 1.1 + seed) + 1) * 0.045;
+      ctx.fillStyle = glowColor;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
     // Subtle studio grid lines for scientific/minimal scenes
     if (scene.stylePresetId === 'scientific_explainer' || scene.stylePresetId === 'flat_vector') {
       ctx.save();
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
       ctx.lineWidth = 1;
       const step = Math.max(48, Math.round(Math.min(w, h) / 14));
-      for (let x = step; x < w; x += step) {
+      const drift = (time * 0.45) % step;
+      for (let x = -drift; x < w; x += step) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, h);
         ctx.stroke();
       }
-      for (let y = step; y < h; y += step) {
+      for (let y = -drift; y < h; y += step) {
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
@@ -140,6 +173,19 @@ export class Canvas2DRenderer {
     captionSafeBottomY?: number,
   ): void {
     const scaleRef = Math.min(w, h) / 1080;
+    const activeShake = scene.objects.find(
+      (object) => object.kind === 'fx' && object.fxType === 'screen_shake' && object.visible &&
+        !hiddenTrackIds.has(object.trackId) &&
+        localTimeSec >= object.start && localTimeSec - object.start < 0.48,
+    );
+    if (activeShake && activeShake.kind === 'fx') {
+      const age = localTimeSec - activeShake.start;
+      const amplitude = Math.exp(-age * 9) * 8 * scaleRef;
+      ctx.save();
+      ctx.translate(Math.sin(age * 76) * amplitude, Math.cos(age * 61) * amplitude);
+    } else {
+      ctx.save();
+    }
 
     for (const obj of scene.objects) {
       if (obj.kind === 'model3d') continue;
@@ -165,6 +211,12 @@ export class Canvas2DRenderer {
         });
         px = adjusted.px;
         py = adjusted.py;
+      }
+      if (obj.kind === 'badge' && typeof captionSafeBottomY === 'number') {
+        py = Math.min(py, captionSafeBottomY - 34 * scaleRef);
+      }
+      if (obj.kind === 'compare' && h > w && typeof captionSafeBottomY === 'number') {
+        py = Math.min(py, captionSafeBottomY - 125 * scaleRef);
       }
 
       ctx.save();
@@ -193,6 +245,16 @@ export class Canvas2DRenderer {
         );
       } else if (obj.kind === 'image' || obj.kind === 'video') {
         this.objectRenderer.drawMediaObject(ctx, obj, clipTime, w, h, this.mediaCache.get(obj.assetId));
+      } else if (obj.kind === 'actor') {
+        this.kineticRenderer.drawActor(ctx, obj, clipTime, scaleRef);
+      } else if (obj.kind === 'fx') {
+        this.kineticRenderer.drawFx(ctx, obj, clipTime, scaleRef);
+      } else if (obj.kind === 'badge') {
+        this.kineticRenderer.drawBadge(ctx, obj, clipTime, scaleRef);
+      } else if (obj.kind === 'diagram') {
+        this.kineticRenderer.drawDiagram(ctx, obj, clipTime, scaleRef);
+      } else if (obj.kind === 'compare') {
+        this.kineticRenderer.drawCompare(ctx, obj, clipTime, w, h, scaleRef);
       }
 
       if (showSelectionBox && selectedObjectId === obj.id) {
@@ -205,6 +267,7 @@ export class Canvas2DRenderer {
 
       ctx.restore();
     }
+    ctx.restore();
   }
 
   renderCaptionOverlay(

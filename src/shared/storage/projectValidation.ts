@@ -114,6 +114,10 @@ export function validateProjectPayload(raw: unknown): ValidationResult<Project> 
       sceneType: (s.sceneType as Scene['sceneType']) || '2d_motion_graphics',
       backgroundColor: sanitizeText(s.backgroundColor, '#0e1118', 32),
       backgroundGradientTo: typeof s.backgroundGradientTo === 'string' ? s.backgroundGradientTo : undefined,
+      ...(typeof s.backgroundSpotlight === 'string' ? { backgroundSpotlight: s.backgroundSpotlight } : {}),
+      ...(Number.isInteger(s.backgroundParticleCount) && Number(s.backgroundParticleCount) >= 0 && Number(s.backgroundParticleCount) <= 100
+        ? { backgroundParticleCount: Number(s.backgroundParticleCount) }
+        : {}),
       narration: typeof s.narration === 'string' ? sanitizeText(s.narration, '', 1500) : '',
       objects: Array.isArray(s.objects) ? (s.objects as SceneObject[]) : [],
       camera: (s.camera as Scene['camera']) || {

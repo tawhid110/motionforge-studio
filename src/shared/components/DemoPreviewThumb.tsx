@@ -81,6 +81,23 @@ export function DemoPreviewThumb({
         </svg>
       )}
 
+      {templateId === 'showcase_brain_pain_comedy' && (
+        <svg viewBox="0 0 160 100" className="w-full h-full" aria-hidden="true">
+          <rect width="160" height="100" fill="#111A16" />
+          <circle cx="80" cy="50" r="31" fill="#1B2A23" stroke="#D97777" strokeWidth="1.5" />
+          <path d="M67 54 L67 69 M67 58 L57 65 M67 58 L77 63 M67 69 L60 80 M67 69 L75 80" fill="none" stroke="#8FBF9F" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="67" cy="43" r="11" fill="#F2D1AE" stroke="#8FBF9F" strokeWidth="1.5" />
+          <circle cx="64" cy="42" r="1.5" fill="#17221D" />
+          <circle cx="70" cy="42" r="1.5" fill="#17221D" />
+          <circle cx="67" cy="47" r="2" fill="none" stroke="#573B35" />
+          <path d="M54 19 L58 28 L50 25 L44 34 L48 24 L42 19 L52 21 Z" fill="#F2C14E" />
+          <rect x="88" y="33" width="48" height="13" rx="6.5" fill="#142019" stroke="#D97777" />
+          <text x="112" y="42" textAnchor="middle" fill="#EEF3EF" fontSize="5.5" fontFamily="sans-serif" fontWeight="700">TINY TINGLE!</text>
+          <path d="M92 57 C106 46 117 67 132 55" fill="none" stroke="#8FBF9F" strokeWidth="1.5" />
+          <circle cx="105" cy="57" r="2" fill="#F2C14E" />
+        </svg>
+      )}
+
       <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#0E1512]/85 border border-[#26362E] font-mono text-[11px] text-[#9BB0A5]">
         {ratioLabel}
       </span>

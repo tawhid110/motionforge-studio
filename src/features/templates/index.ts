@@ -1,6 +1,7 @@
 export { TemplatesView } from './components/TemplatesView';
 export {
   buildBrainSignalShowcase,
+  buildBrainPainComedyShowcase,
   buildDnaHelixShowcase,
   buildEyeAnatomyShowcase,
   buildSolarSystemShowcase,

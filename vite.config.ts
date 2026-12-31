@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(({command}) => {
   const base = process.env.VITE_BASE_PATH || (command === 'build' ? './' : '/');
+  const projectRoot = import.meta.dirname;
   return {
     base,
     plugins: [
@@ -21,8 +22,8 @@ export default defineConfig(({command}) => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(projectRoot, 'dist');
+          const srcAssets = path.resolve(projectRoot, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -37,8 +38,45 @@ export default defineConfig(({command}) => {
     },
     resolve: {
       dedupe: ['react', 'react-dom'],
-      alias: {
-        '@': path.resolve(__dirname, '.'),
+      alias: [
+        {find: '@', replacement: path.resolve(projectRoot, '.')},
+        {find: /^three$/, replacement: path.resolve(projectRoot, 'node_modules/three/src/Three.js')},
+      ],
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: (moduleId) => {
+                  const normalizedId = moduleId.replaceAll('\\', '/');
+                  const threePath = normalizedId.split('/node_modules/three/')[1] ?? '';
+                  const folders = threePath.split('/').slice(0, -1);
+                  return `three-${folders.slice(0, 3).join('-') || 'core'}`;
+                },
+                debugName: 'Three.js source modules',
+                test: /[\\/]node_modules[\\/]three[\\/]/,
+                minSize: 0,
+              },
+              {
+                name: 'react',
+                test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                minSize: 0,
+              },
+              {
+                name: 'rendering',
+                test: /[\\/]src[\\/]shared[\\/]rendering[\\/]/,
+                minSize: 0,
+              },
+              {
+                name: 'editor',
+                test: /[\\/]src[\\/]features[\\/]editor[\\/]/,
+                minSize: 0,
+              },
+            ],
+          },
+        },
       },
     },
     server: {

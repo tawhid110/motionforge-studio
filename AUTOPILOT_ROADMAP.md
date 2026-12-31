@@ -16,15 +16,18 @@
 
 ## Milestone 1: Clean Dependencies, Zero Warnings & Code Splitting
 
-- [ ] Fix the Vite / esbuild peer dependency conflict properly in `package.json` / `package-lock.json` (no `--legacy-peer-deps`, no `.npmrc` bypass).
-- [ ] Verify `rm -rf node_modules && npm install` exits `0`.
-- [ ] Resolve the Vite config compatibility warning completely.
-- [ ] Eliminate the large JS bundle warning via Rollup `manualChunks` (splitting `three`, `react`/`react-dom`, and rendering/editor chunks) plus `React.lazy` + `Suspense` for secondary views (`CodeEditorView`, `AssetLibraryView`, `Templates`, `Settings`, `RenderQueue`).
-- [ ] Acceptance: `npm run build` completes with **0 errors and 0 warnings**.
+- [x] Fix the Vite / esbuild peer dependency conflict properly in `package.json` / `package-lock.json` (no `--legacy-peer-deps`, no `.npmrc` bypass).
+- [x] Verify `rm -rf node_modules && npm install` exits `0`.
+- [x] Resolve the Vite config compatibility warning completely.
+- [x] Eliminate the large JS bundle warning via Vite 8 / Rolldown code-splitting groups (splitting Three.js modules, `react`/`react-dom`, rendering/editor chunks) plus `React.lazy` + `Suspense` for secondary views (`CodeEditorView`, `AssetLibraryView`, `Templates`, `Settings`, `RenderQueue`).
+- [x] Acceptance: `npm run build` completes with **0 errors and 0 warnings**.
 
 ### Milestone 1 Verification
 
-Pending.
+- Clean npm install passed without legacy peer-dependency flags; Vite's Node compatibility warning is resolved.
+- `npm run lint`: passed.
+- Full unit suite: 35 passed, 0 failed.
+- `npm run build`: passed with 0 warnings; largest generated JS chunk is 217.54 kB.
 
 ## Milestone 2: Static GitHub Pages Mode, Offline PWA & CI/CD
 

@@ -10,10 +10,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AiGeneratorView } from '../features/aiGenerator';
-import { AssetLibraryView } from '../features/assets';
-import { CodeEditorView } from '../features/codeEditor';
 import {
   EditorWorkspace,
   KeyboardShortcutsModal,
@@ -21,12 +19,28 @@ import {
   stepTimeByFrames,
 } from '../features/editor';
 import { ProjectsView } from '../features/projects';
-import { ExportModal, RenderQueueView } from '../features/renderQueue';
-import { SettingsView } from '../features/settings';
-import { TemplatesView } from '../features/templates';
 import { PwaInstallButton } from '../shared/pwa';
 import { useStudioStore } from '../shared/store/studioStore';
 import type { AppSection } from '../shared/types/project';
+
+const AssetLibraryView = lazy(() =>
+  import('../features/assets').then((module) => ({ default: module.AssetLibraryView })),
+);
+const CodeEditorView = lazy(() =>
+  import('../features/codeEditor').then((module) => ({ default: module.CodeEditorView })),
+);
+const ExportModal = lazy(() =>
+  import('../features/renderQueue').then((module) => ({ default: module.ExportModal })),
+);
+const RenderQueueView = lazy(() =>
+  import('../features/renderQueue').then((module) => ({ default: module.RenderQueueView })),
+);
+const SettingsView = lazy(() =>
+  import('../features/settings').then((module) => ({ default: module.SettingsView })),
+);
+const TemplatesView = lazy(() =>
+  import('../features/templates').then((module) => ({ default: module.TemplatesView })),
+);
 
 const NAV_ITEMS: Array<{ id: AppSection; label: string; icon: typeof FolderKanban }> = [
   { id: 'projects', label: 'Projects', icon: FolderKanban },
@@ -235,16 +249,28 @@ export function AppShell() {
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
         {activeSection === 'projects' && <ProjectsView />}
         {activeSection === 'editor' && <EditorWorkspace onOpenExportModal={() => setExportModalOpen(true)} />}
-        {activeSection === 'code_editor' && <CodeEditorView />}
-        {activeSection === 'ai_generator' && <AiGeneratorView />}
-        {activeSection === 'assets' && <AssetLibraryView />}
-        {activeSection === 'templates' && <TemplatesView />}
-        {activeSection === 'render_queue' && <RenderQueueView onOpenExportModal={() => setExportModalOpen(true)} />}
-        {activeSection === 'settings' && <SettingsView />}
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center text-sm text-[#8b93a5]" role="status">
+              Loading workspace...
+            </div>
+          }
+        >
+          {activeSection === 'code_editor' && <CodeEditorView />}
+          {activeSection === 'ai_generator' && <AiGeneratorView />}
+          {activeSection === 'assets' && <AssetLibraryView />}
+          {activeSection === 'templates' && <TemplatesView />}
+          {activeSection === 'render_queue' && (
+            <RenderQueueView onOpenExportModal={() => setExportModalOpen(true)} />
+          )}
+          {activeSection === 'settings' && <SettingsView />}
+        </Suspense>
       </main>
 
       {/* Global Export & Keyboard Shortcuts Modals */}
-      <ExportModal open={exportModalOpen} onClose={() => setExportModalOpen(false)} />
+      <Suspense fallback={null}>
+        {exportModalOpen && <ExportModal open onClose={() => setExportModalOpen(false)} />}
+      </Suspense>
       <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       {/* Toast Notifications */}

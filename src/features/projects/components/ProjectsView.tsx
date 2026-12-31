@@ -14,7 +14,7 @@ import { useRef, useState } from 'react';
 import { ASPECT_PRESETS, VISUAL_STYLE_PRESETS } from '../../../shared/presets/stylePresets';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type { Project, StylePresetId } from '../../../shared/types/project';
-import { INSTANT_SHOWCASE_TEMPLATES } from '../../templates';
+import { INSTANT_SHOWCASE_TEMPLATES } from '../../templates/showcaseTemplates';
 
 export function ProjectsView() {
   const projects = useStudioStore((s) => s.projects);

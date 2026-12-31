@@ -1,0 +1,118 @@
+# MotionForge Studio v1 Public Launch Roadmap
+
+## Execution Rules
+
+- [ ] Work exclusively on `feat/v1-public-launch`; never push directly to `main`.
+- [ ] Complete milestones in order and do not begin the next milestone until the current one is verified and checkpointed.
+- [ ] After every milestone, run `npm run lint`, the full unit test suite, and `npm run build`.
+- [ ] Fix errors and warnings before moving on.
+- [ ] Update this roadmap with completed checkboxes and concise verification results (test count and build status).
+- [ ] Commit and push `feat/v1-public-launch` after every milestone.
+- [ ] Preserve the unified Project/Scene schema (`src/shared/types/project.ts`), local-first IndexedDB storage, and zero-AI offline guarantees.
+- [ ] Never delete existing tests or weaken TypeScript strictness to pass checks.
+- [ ] Keep terminal output concise.
+- [ ] For any step that fails, make no more than three attempts; then document the blocker and continue with independent work where possible.
+- [ ] Keep changes modular, readable, and easy to audit. At each major milestone, update this progress record before continuing.
+
+## Milestone 1: Clean Dependencies, Zero Warnings & Code Splitting
+
+- [ ] Fix the Vite / esbuild peer dependency conflict properly in `package.json` / `package-lock.json` (no `--legacy-peer-deps`, no `.npmrc` bypass).
+- [ ] Verify `rm -rf node_modules && npm install` exits `0`.
+- [ ] Resolve the Vite config compatibility warning completely.
+- [ ] Eliminate the large JS bundle warning via Rollup `manualChunks` (splitting `three`, `react`/`react-dom`, and rendering/editor chunks) plus `React.lazy` + `Suspense` for secondary views (`CodeEditorView`, `AssetLibraryView`, `Templates`, `Settings`, `RenderQueue`).
+- [ ] Acceptance: `npm run build` completes with **0 errors and 0 warnings**.
+
+### Milestone 1 Verification
+
+Pending.
+
+## Milestone 2: Static GitHub Pages Mode, Offline PWA & CI/CD
+
+- [ ] Update `vite.config.ts` so `base` uses `process.env.VITE_BASE_PATH || './'` in production and `'/'` in dev.
+- [ ] Audit all `/api/ai/*` calls so static hosting (no Express backend, 404 or network error) degrades silently to local-only mode with zero console errors or unhandled rejections.
+- [ ] Add a clean `manifest.webmanifest` and production-only Service Worker (`public/sw.js` or Vite PWA precache) so the static app supports cold-boot offline reloads.
+- [ ] Add `.github/workflows/ci.yml` (runs `npm ci`, `npm run lint`, unit tests, `npm run build` on push/PR to `main`) and `.github/workflows/deploy-pages.yml` (builds with `VITE_BASE_PATH=/motionforge-studio/` and deploys `dist/` via official GitHub Pages actions).
+
+### Milestone 2 Verification
+
+Pending.
+
+## Milestone 3: Client-Side MP4 (H.264) Export & Aspect-Ratio Presets
+
+- [ ] Upgrade `src/features/renderQueue/` to support deterministic offline `.mp4` (H.264) export using browser `WebCodecs` (`VideoEncoder`) + `mp4-muxer` (install `mp4-muxer`), while keeping existing `MediaRecorder` `.webm` as an automatic fallback and selectable format option.
+- [ ] Upgrade the Export modal with:
+  - [ ] Format selector: `MP4 (H.264 - WebCodecs)` / `WebM (MediaRecorder fallback)` with clear browser-support indicator.
+  - [ ] Resolution & format presets: `1920x1080 (YouTube 16:9)`, `1280x720 (Fast HD)`, `1080x1920 (Shorts/Reels 9:16)`, `1080x1080 (Square 1:1)`.
+  - [ ] FPS selector (`24`, `30`, `60`) and live frame counter + ETA progress bar.
+
+### Milestone 3 Verification
+
+Pending.
+
+## Milestone 4: Live Split-View Code Editor + Upgraded 3D & 2D Studio Engine
+
+- [ ] In `CodeEditorView`, add a live side-by-side split preview toggle so editing Pseudocode DSL updates the 2D/3D canvas preview in real time (debounced ~250ms) with click-to-jump line diagnostics.
+- [ ] Upgrade `src/shared/rendering/proceduralModels.ts` and `threeSceneRenderer.ts`:
+  - [ ] Add 2 new high-impact built-in procedural 3D rigs alongside existing ones: `procedural_dna_helix` (animated double helix with base-pair rungs) and `procedural_atom` (nucleus + glowing orbital electron rings).
+  - [ ] Add clean 3-point studio lighting + optional subtle grid/horizon backdrop so 3D scenes look sharp out of the box.
+- [ ] Upgrade 2D Canvas graphics (`canvas2DRenderer.ts`) with a polished lower-third title card preset and animated callout pointer lines.
+
+### Milestone 4 Verification
+
+Pending.
+
+## Milestone 5: "Instant Wow" Showcase Demos & Serverless Share Links
+
+- [ ] Upgrade `src/features/templates/` with 4 immediately playable, high-polish 6–10s showcase projects combining procedural 3D rigs, animated typography, callouts, camera moves, and captions:
+  - [ ] `3D Human Eye Anatomy Explainer` (16:9, `procedural_eyeball`)
+  - [ ] `DNA Double Helix — Vertical Short` (9:16, `procedural_dna_helix`)
+  - [ ] `Solar System Orbital Dynamics` (16:9, `procedural_solar_system`)
+  - [ ] `Neural Brain Signal Flow` (16:9, `procedural_brain`)
+- [ ] Add a prominent **"Try Live Demo"** showcase strip on the Projects Hub so first-time visitors can launch and watch a full 3D+2D project in one click.
+- [ ] Add **"Share Project Link"** for code/procedural projects: compress the project JSON/pseudocode into a URL hash (`#share=...` using browser `CompressionStream` / base64url fallback) so users can share playable animations with zero backend.
+
+### Milestone 5 Verification
+
+Pending.
+
+## Milestone 6: Responsive Mobile Studio & Power-User UX
+
+- [ ] Add a responsive mobile layout (`< 768px`) for the Editor:
+  - [ ] Fixed top 2D/3D canvas preview + play/pause + export bar.
+  - [ ] Bottom switchable drawer tabs (`Timeline`, `Layers`, `Inspector`, `Code`).
+  - [ ] Switch timeline playhead scrubbing and layer dragging to unified Pointer Events (`onPointerDown`/`Move`/`Up` with `touch-action: none`) for smooth touch support.
+- [ ] Add a `?` Keyboard Shortcuts modal (`Space`, `Left/Right` frame step, `Ctrl/Cmd+Z` & `Y`, `Ctrl/Cmd+S`, `Delete`) and a lightweight `Ctrl/Cmd+K` Command Palette for fast actions (add text, add 3D model, switch mode, export, open template).
+
+### Milestone 6 Verification
+
+Pending.
+
+## Milestone 7: Codebase Refactor & Expanded Unit Test Suite
+
+- [ ] Split source files exceeding ~400 lines (`pseudocodeParser.ts`, `EditorLeftSidebar.tsx`, `CodeEditorView.tsx`, `AssetLibraryView.tsx`, etc.) into clean, cohesive sub-modules while keeping each feature's `index.ts` boundary clean.
+- [ ] Expand unit tests (`node:test` + `tsx`) to cover:
+  - [ ] All 4 showcase templates passing `validateProjectPayload`.
+  - [ ] Static/offline AI status fallback behavior.
+  - [ ] Share-link encode/decode round-trip + malformed hash handling.
+  - [ ] Export codec/capability selection logic and newly extracted refactor helpers.
+- [ ] Ensure all existing 35 tests + all new tests pass 100%.
+
+### Milestone 7 Verification
+
+Pending.
+
+## Milestone 8: Star-Ready Open-Source Packaging & Pull Request
+
+- [ ] Rewrite `README.md` to be concise, visual, and high-converting:
+  - [ ] Badges (CI, MIT License, Live Demo) and link to `https://tawhid110.github.io/motionforge-studio/`.
+  - [ ] Top hero slot: `<!-- TODO: Add 15s demo GIF / screenshot here -->`.
+  - [ ] Feature highlights (Visual Timeline + Pseudocode DSL + Three.js 3D + Offline MP4/WebM Export + Shareable Links).
+  - [ ] Compact 10-line Pseudocode DSL example, Mermaid architecture overview, and comparison table vs. cloud/heavy editors.
+  - [ ] Clean zero-flag quickstart (`npm install`, `npm run dev`, `npm test`, `npm run build`).
+- [ ] Add `LICENSE` (MIT, 2026 Tawhid Hasan Alif), `CONTRIBUTING.md`, and `.github/ISSUE_TEMPLATE/` (`bug_report.md`, `feature_request.md`).
+- [ ] Final verification: run fresh `npm ci`, `npm run lint`, all unit tests, `npm run build`, and `VITE_BASE_PATH=/motionforge-studio/ npm run build`.
+- [ ] Update `AUTOPILOT_ROADMAP.md` with final summary, push `feat/v1-public-launch`, and open a Pull Request against `main` detailing before/after bundle sizes, total test count, and completed milestones.
+
+### Final Summary
+
+Pending.

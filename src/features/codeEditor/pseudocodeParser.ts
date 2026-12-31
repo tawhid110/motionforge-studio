@@ -6,6 +6,7 @@ import { processSceneCommand } from './pseudocodeParser/sceneCommands';
 import { finalizePseudocodeProject, type PseudocodeParseState } from './pseudocodeParser/state';
 import { tokenizeLine } from './pseudocodeParser/mappings';
 import { processVisualCommand } from './pseudocodeParser/visualCommands';
+import { processKineticCommand } from './pseudocodeParser/kineticCommands';
 
 export { convertScriptOutputToProject } from './pseudocodeParser/scriptOutputConverter';
 export { serializeProjectToPseudocode } from './pseudocodeParser/serializer';
@@ -42,6 +43,7 @@ export function parsePseudocodeToProject(
     if (
       processProjectCommand(state, command, tokens, line) ||
       processSceneCommand(state, command, tokens, line) ||
+      processKineticCommand(state, command, tokens, line) ||
       processVisualCommand(state, command, tokens, line) ||
       processMotionCommand(state, command, tokens, line)
     ) {
@@ -51,7 +53,7 @@ export function parsePseudocodeToProject(
     state.diagnostics.push({
       line,
       severity: 'error',
-      message: `Unknown instruction "${tokens[0]}". Supported commands: PROJECT, FORMAT, FPS, STYLE, SCENE, BACKGROUND, TEXT, ANIMATE, SHAPE, CALLOUT, LOWER_THIRD, IMAGE, MODEL, ROTATE, CAMERA, TRANSITION, NARRATION, END.`,
+      message: `Unknown instruction "${tokens[0]}". Supported commands: PROJECT, FORMAT, FPS, STYLE, SCENE, BACKGROUND, TEXT, ANIMATE, SHAPE, CALLOUT, LOWER_THIRD, IMAGE, MODEL, ACTOR, FX, BADGE, DIAGRAM, COMPARE, ROTATE, CAMERA, TRANSITION, NARRATION, END.`,
     });
   }
   return finalizePseudocodeProject(state);

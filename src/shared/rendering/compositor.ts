@@ -8,6 +8,10 @@ export type { SupportedExportFormat } from './exportFormats';
 export { resolveSceneAtTime } from './sceneTimeline';
 export type { ActiveSceneSlice } from './sceneTimeline';
 
+export function isPure2DScene(scene: Scene): boolean {
+  return !scene.objects.some((object) => object.kind === 'model3d');
+}
+
 /**
  * Project-level Rendering Orchestrator.
  * Drives both interactive live preview AND real downloadable video export through the exact same
@@ -45,11 +49,7 @@ export class ProjectCompositor {
   }
 
   private sceneNeeds3D(scene: Scene): boolean {
-    return (
-      scene.engine === 'threejs' ||
-      scene.engine === 'mixed' ||
-      scene.objects.some((o) => o.kind === 'model3d' && o.visible)
-    );
+    return !isPure2DScene(scene) && scene.objects.some((object) => object.kind === 'model3d' && object.visible);
   }
 
   async renderProjectFrame(
@@ -191,7 +191,7 @@ export class ProjectCompositor {
     showSelectionBox = false,
     captionSafeBottomY?: number,
   ): Promise<void> {
-    this.renderer2d.renderSceneBackground(ctx, scene, w, h);
+    this.renderer2d.renderSceneBackground(ctx, scene, w, h, localTime);
 
     if (this.sceneNeeds3D(scene) && !hiddenTracks.has('track_3d')) {
       const three = this.ensureThree(w, h);

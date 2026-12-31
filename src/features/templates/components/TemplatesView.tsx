@@ -27,14 +27,14 @@ export function TemplatesView() {
           </p>
         </div>
 
-        {/* 4 Polished 6–8s Instant 3D Showcase Starters */}
+        {/* Instant playable showcase starters */}
         <section className="space-y-3" data-testid="showcase-templates-section">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#8FBF9F]" />
-              <h2 className="text-sm font-semibold text-[#EEF3EF]">Instant 3D Showcases</h2>
+              <h2 className="text-sm font-semibold text-[#EEF3EF]">Instant Showcases</h2>
             </div>
-            <span className="text-[13px] font-mono text-[#9BB0A5]">Three.js + 2D</span>
+            <span className="text-[13px] font-mono text-[#9BB0A5]">2D Canvas + Three.js</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -113,7 +113,18 @@ export interface Keyframe {
 export interface SceneObjectBase {
   id: string;
   name: string;
-  kind: 'text' | 'shape' | 'educational' | 'model3d' | 'image' | 'video';
+  kind:
+    | 'text'
+    | 'shape'
+    | 'educational'
+    | 'model3d'
+    | 'image'
+    | 'video'
+    | 'actor'
+    | 'fx'
+    | 'badge'
+    | 'diagram'
+    | 'compare';
   trackId: string;
   start: number; // seconds relative to scene start
   duration: number;
@@ -189,12 +200,76 @@ export interface MediaSceneObject extends SceneObjectBase {
   fit: 'contain' | 'cover';
 }
 
+export type ActorPose =
+  | 'idle'
+  | 'sitting_thumbs_up'
+  | 'poking_head'
+  | 'stub_toe'
+  | 'zen_meditate'
+  | 'panicking'
+  | 'pointing'
+  | 'flexing';
+
+export type ActorFace = 'neutral' | 'smug' | 'panicked' | 'zen' | 'angry' | 'shocked' | 'deadpan';
+
+export type ActorProp =
+  | 'exposed_brain'
+  | 'probe'
+  | 'syringe'
+  | 'table_leg'
+  | 'barbell'
+  | 'lightning'
+  | 'sweat'
+  | 'anger_vein'
+  | 'question_marks';
+
+export interface ActorSceneObject extends SceneObjectBase {
+  kind: 'actor';
+  actorId: string;
+  pose: ActorPose;
+  face: ActorFace;
+  prop?: ActorProp;
+}
+
+export type KineticFxType = 'pulse_rings' | 'starburst' | 'screen_shake' | 'signal_flow';
+
+export interface FxSceneObject extends SceneObjectBase {
+  kind: 'fx';
+  fxType: KineticFxType;
+}
+
+export interface BadgeSceneObject extends SceneObjectBase {
+  kind: 'badge';
+  label: string;
+  animation: 'pop_spring' | 'slide_up';
+}
+
+export type KineticDiagramType = 'brain_layers' | 'nerve_pathway' | 'magnifying_scan';
+
+export interface DiagramSceneObject extends SceneObjectBase {
+  kind: 'diagram';
+  diagramType: KineticDiagramType;
+}
+
+export interface CompareSceneObject extends SceneObjectBase {
+  kind: 'compare';
+  leftTitle: string;
+  leftDescription: string;
+  rightTitle: string;
+  rightDescription: string;
+}
+
 export type SceneObject =
   | TextSceneObject
   | ShapeSceneObject
   | EducationalSceneObject
   | Model3DSceneObject
-  | MediaSceneObject;
+  | MediaSceneObject
+  | ActorSceneObject
+  | FxSceneObject
+  | BadgeSceneObject
+  | DiagramSceneObject
+  | CompareSceneObject;
 
 export interface Camera3DConfig {
   type: 'perspective' | 'orthographic';
@@ -228,6 +303,8 @@ export interface Scene {
   sceneType: SceneType;
   backgroundColor: string;
   backgroundGradientTo?: string;
+  backgroundSpotlight?: string;
+  backgroundParticleCount?: number;
   narration?: string;
   objects: SceneObject[];
   camera: Camera3DConfig;

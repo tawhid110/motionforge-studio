@@ -87,6 +87,23 @@ CAMERA ZOOM_IN DURATION 2
 END
 ```
 
+## Phone-first kinetic 2D
+
+Scenes without 3D model layers render on Canvas2D without initializing the Three.js renderer. The DSL adds procedural `ACTOR`, `FX`, `BADGE`, `DIAGRAM`, and `COMPARE` layers, plus animated `SPOTLIGHT` and `PARTICLES` backgrounds:
+
+```text
+SCENE "The Warning Twinge" DURATION 4
+BACKGROUND "#111A16" TO "#1A2921" SPOTLIGHT "#D97777" PARTICLES 12
+ACTOR "Doc" POSE panicking FACE panicked AT 50,60 PROP exposed_brain
+FX STARBURST AT 50,38 COLOR "#F2C14E"
+DIAGRAM brain_layers AT 50,42 COLOR "#D97777"
+BADGE "TINY TINGLE. BIG DRAMA." AT 50,18 ANIM pop_spring
+COMPARE "USUAL" "Often temporary" VS "RED FLAGS" "Seek care"
+END
+```
+
+The Projects Hub includes a three-scene **Brain Pain Comedy (2D)** demo. Actor breathing, blinking, entrances, ambient backgrounds, and kinetic effects use scene time for deterministic preview/export frames.
+
 ## Architecture
 
 ```mermaid

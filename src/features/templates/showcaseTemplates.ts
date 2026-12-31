@@ -3,12 +3,14 @@ import { buildEyeAnatomyShowcase } from './eyeAnatomyShowcase';
 import { buildDnaHelixShowcase } from './dnaHelixShowcase';
 import { buildSolarSystemShowcase } from './solarSystemShowcase';
 import { buildBrainSignalShowcase } from './brainSignalShowcase';
+import { buildBrainPainComedyShowcase } from './brainPainComedyShowcase';
 
 export type { ShowcaseTemplateDefinition } from './showcaseProject';
 export { buildEyeAnatomyShowcase } from './eyeAnatomyShowcase';
 export { buildDnaHelixShowcase } from './dnaHelixShowcase';
 export { buildSolarSystemShowcase } from './solarSystemShowcase';
 export { buildBrainSignalShowcase } from './brainSignalShowcase';
+export { buildBrainPainComedyShowcase } from './brainPainComedyShowcase';
 
 export const INSTANT_SHOWCASE_TEMPLATES: ShowcaseTemplateDefinition[] = [
   {
@@ -58,5 +60,17 @@ export const INSTANT_SHOWCASE_TEMPLATES: ShowcaseTemplateDefinition[] = [
     engineLabel: 'Three.js + 2D Motion',
     accentColor: '#10b981',
     buildProject: buildBrainSignalShowcase,
+  },
+  {
+    id: 'showcase_brain_pain_comedy',
+    name: 'Brain Pain Comedy (2D)',
+    shortTitle: 'Brain Pain Comedy (2D)',
+    tagline: 'A phone-first medical comedy short with expressive 2D actors, diagrams, badges & punchy effects.',
+    category: 'Instant 2D Showcase',
+    ratioLabel: '9:16',
+    durationSec: 9.6,
+    engineLabel: 'Pure 2D Canvas',
+    accentColor: '#D97777',
+    buildProject: buildBrainPainComedyShowcase,
   },
 ];

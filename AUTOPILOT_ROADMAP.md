@@ -134,7 +134,7 @@
   - [x] Clean zero-flag quickstart (`npm install`, `npm run dev`, `npm test`, `npm run build`).
 - [x] Add `LICENSE` (MIT, 2026 Tawhid Hasan Alif), `CONTRIBUTING.md`, and `.github/ISSUE_TEMPLATE/` (`bug_report.md`, `feature_request.md`).
 - [x] Final verification: run fresh `npm ci`, `npm run lint`, all unit tests, `npm run build`, and `VITE_BASE_PATH=/motionforge-studio/ npm run build`.
-- [ ] Update `AUTOPILOT_ROADMAP.md` with final summary, push `feat/v1-public-launch`, and open a Pull Request against `main` detailing before/after bundle sizes, total test count, and completed milestones.
+- [x] Update `AUTOPILOT_ROADMAP.md` with final summary, push `feat/v1-public-launch`, and open a Pull Request against `main` detailing before/after bundle sizes, total test count, and completed milestones.
 
 ### Milestone 8 Verification
 
@@ -146,4 +146,7 @@
 
 ### Final Summary
 
-Pending.
+- All eight milestones are complete on `feat/v1-public-launch`.
+- Pull request: [#1 — Launch MotionForge Studio v1 public release](https://github.com/tawhid110/motionforge-studio/pull/1).
+- Final validation: fresh `npm ci`; lint passed; 49 tests passed; default and Pages builds passed with 0 build warnings.
+- Largest generated JS chunk: 217.54 kB before → 217.54 kB after.

@@ -62,15 +62,17 @@
 
 ## Milestone 4: Live Split-View Code Editor + Upgraded 3D & 2D Studio Engine
 
-- [ ] In `CodeEditorView`, add a live side-by-side split preview toggle so editing Pseudocode DSL updates the 2D/3D canvas preview in real time (debounced ~250ms) with click-to-jump line diagnostics.
-- [ ] Upgrade `src/shared/rendering/proceduralModels.ts` and `threeSceneRenderer.ts`:
-  - [ ] Add 2 new high-impact built-in procedural 3D rigs alongside existing ones: `procedural_dna_helix` (animated double helix with base-pair rungs) and `procedural_atom` (nucleus + glowing orbital electron rings).
-  - [ ] Add clean 3-point studio lighting + optional subtle grid/horizon backdrop so 3D scenes look sharp out of the box.
-- [ ] Upgrade 2D Canvas graphics (`canvas2DRenderer.ts`) with a polished lower-third title card preset and animated callout pointer lines.
+- [x] In `CodeEditorView`, retain the live side-by-side split preview, debounce DSL updates at 250ms, and make diagnostics clickable to jump to their source line.
+- [x] Upgrade `src/shared/rendering/proceduralModels.ts` and `threeSceneRenderer.ts`:
+  - [x] Add animated `procedural_dna_helix` with paired rungs and `procedural_atom` with a nucleus and glowing orbital electrons.
+  - [x] Add three-point studio lighting and a subtle floor grid shown for 3D scenes.
+- [x] Upgrade 2D Canvas graphics (`canvas2DRenderer.ts`) with an animated lower-third title card and callout pointer lines.
 
 ### Milestone 4 Verification
 
-Pending.
+- `npm run lint`: passed.
+- `npm test`: 44 passed, 0 failed, including diagnostic navigation, new rig/environment helpers, and DSL round-tripping.
+- `npm run build`: passed with 0 warnings; largest generated JS chunk remains 217.54 kB.
 
 ## Milestone 5: "Instant Wow" Showcase Demos & Serverless Share Links
 

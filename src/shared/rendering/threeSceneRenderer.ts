@@ -7,10 +7,13 @@ import { dbGetAssetBlob } from '../storage/indexedDb';
 import type { Model3DSceneObject, Scene } from '../types/project';
 import {
   buildProceduralBrain,
+  buildProceduralAtom,
+  buildProceduralDnaHelix,
   buildProceduralEyeball,
   buildProceduralSculpture,
   buildProceduralSolarSystem,
 } from './proceduralModels';
+import { createStudioBackdrop, createStudioLighting } from './studioEnvironment';
 import type { SceneRenderer } from './types';
 
 function detectSoftwareWebGL(): boolean {
@@ -45,6 +48,7 @@ export class ThreeSceneRenderer implements SceneRenderer {
   private envTexture: THREE.Texture | null = null;
   private lightsGroup = new THREE.Group();
   private objectsGroup = new THREE.Group();
+  private studioBackdrop = createStudioBackdrop();
   private loadedModels = new Map<string, LoadedModelEntry>();
   private loadingPromises = new Map<string, Promise<void>>();
   private isSoftwareGl = false;
@@ -79,6 +83,7 @@ export class ThreeSceneRenderer implements SceneRenderer {
     this.scene.environment = this.envTexture;
     pmrem.dispose();
 
+    this.scene.add(this.studioBackdrop);
     this.scene.add(this.lightsGroup);
     this.scene.add(this.objectsGroup);
     this.updateCameraProjection();
@@ -124,6 +129,11 @@ export class ThreeSceneRenderer implements SceneRenderer {
   async loadScene(sceneData: Scene): Promise<void> {
     if (this.disposed) return;
 
+    const modelObjects = sceneData.objects.filter(
+      (o): o is Model3DSceneObject => o.kind === 'model3d',
+    );
+    this.studioBackdrop.visible = modelObjects.length > 0;
+
     // Sync lights
     while (this.lightsGroup.children.length > 0) {
       this.lightsGroup.remove(this.lightsGroup.children[0]);
@@ -153,10 +163,10 @@ export class ThreeSceneRenderer implements SceneRenderer {
       }
       this.lightsGroup.add(light);
     }
+    if (modelObjects.length > 0) {
+      this.lightsGroup.add(createStudioLighting());
+    }
 
-    const modelObjects = sceneData.objects.filter(
-      (o): o is Model3DSceneObject => o.kind === 'model3d',
-    );
     const activeIds = new Set(modelObjects.map((m) => m.id));
 
     // Dispose models no longer present in this scene
@@ -236,6 +246,10 @@ export class ThreeSceneRenderer implements SceneRenderer {
         root = buildProceduralSolarSystem();
       } else if (obj.modelKind === 'procedural_brain') {
         root = buildProceduralBrain(obj.color);
+      } else if (obj.modelKind === 'procedural_dna_helix') {
+        root = buildProceduralDnaHelix();
+      } else if (obj.modelKind === 'procedural_atom') {
+        root = buildProceduralAtom();
       } else {
         root = buildProceduralSculpture(obj.color);
       }
@@ -398,10 +412,9 @@ export class ThreeSceneRenderer implements SceneRenderer {
 
   private disposeGroup(group: THREE.Object3D): void {
     group.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh;
-        mesh.geometry?.dispose();
-        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (child instanceof THREE.Mesh || child instanceof THREE.Line || child instanceof THREE.Points) {
+        child.geometry?.dispose();
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
         for (const mat of mats) {
           if (mat) {
             const std = mat as THREE.MeshStandardMaterial;
@@ -419,6 +432,7 @@ export class ThreeSceneRenderer implements SceneRenderer {
       this.disposeGroup(entry.root);
     }
     this.loadedModels.clear();
+    this.disposeGroup(this.studioBackdrop);
     this.envTexture?.dispose();
     this.renderer?.dispose();
     this.renderer = null;

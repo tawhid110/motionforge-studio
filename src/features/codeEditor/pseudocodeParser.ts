@@ -155,6 +155,12 @@ function resolveModelSource(
 
   // Fallback cleanly to matching built-in procedural 3D rigs so scripts render out-of-the-box
   const lower = clean.toLowerCase();
+  if (lower.includes('dna') || lower.includes('helix')) {
+    return { modelKind: 'procedural_dna_helix', displayName: baseName || 'DNA Double Helix' };
+  }
+  if (lower.includes('atom')) {
+    return { modelKind: 'procedural_atom', displayName: baseName || 'Procedural Atom' };
+  }
   if (lower.includes('eye') || lower.includes('ocular')) {
     if (lower.endsWith('.glb') || lower.endsWith('.gltf') || lower.endsWith('.obj')) {
       diagnostics.push({
@@ -518,16 +524,17 @@ export function parsePseudocodeToProject(
       continue;
     }
 
-    if (cmd === 'CALLOUT') {
-      if (!ensureInScene(lineNum, 'CALLOUT')) continue;
+    if (cmd === 'CALLOUT' || cmd === 'LOWER_THIRD') {
+      const isLowerThird = cmd === 'LOWER_THIRD';
+      if (!ensureInScene(lineNum, cmd)) continue;
       const title = unquote(tokens[1]);
       if (!title) {
-        diagnostics.push({ line: lineNum, severity: 'error', message: 'CALLOUT requires a quoted title.' });
+        diagnostics.push({ line: lineNum, severity: 'error', message: `${cmd} requires a quoted title.` });
         continue;
       }
       const detail = unquote(tokens[2]) ?? '';
-      let x = 50;
-      let y = 76;
+      let x = isLowerThird ? 8 : 50;
+      let y = isLowerThird ? 82 : 76;
       const atIdx = tokens.findIndex((t) => t.toUpperCase() === 'AT');
       if (atIdx !== -1) {
         const coords = parseCoords(tokens[atIdx + 1]);
@@ -556,9 +563,10 @@ export function parsePseudocodeToProject(
         color: preset.accentColor,
         motionPreset: 'slide',
         keyframes: [],
-        educationalKind: 'callout_bubble',
+        educationalKind: isLowerThird ? 'lower_third' : 'callout_bubble',
         title: sanitizeText(title, 'Callout', 80),
         subtitle: sanitizeText(detail, '', 140) || undefined,
+        ...(isLowerThird ? {} : { targetX: 72, targetY: 34 }),
       });
       continue;
     }
@@ -870,7 +878,7 @@ export function parsePseudocodeToProject(
     diagnostics.push({
       line: lineNum,
       severity: 'error',
-      message: `Unknown instruction "${tokens[0]}". Supported commands: PROJECT, FORMAT, FPS, STYLE, SCENE, BACKGROUND, TEXT, ANIMATE, SHAPE, CALLOUT, IMAGE, MODEL, ROTATE, CAMERA, TRANSITION, NARRATION, END.`,
+      message: `Unknown instruction "${tokens[0]}". Supported commands: PROJECT, FORMAT, FPS, STYLE, SCENE, BACKGROUND, TEXT, ANIMATE, SHAPE, CALLOUT, LOWER_THIRD, IMAGE, MODEL, ROTATE, CAMERA, TRANSITION, NARRATION, END.`,
     });
   }
 
@@ -1218,14 +1226,24 @@ export function serializeProjectToPseudocode(project: Project): string {
         );
         lines.push(`ANIMATE TEXT ${obj.textAnimation.toUpperCase()} DURATION 1.5`);
       } else if (obj.kind === 'model3d') {
-        const ref =
-          obj.modelKind === 'procedural_eyeball'
-            ? 'assets/eyeball.glb'
-            : obj.modelKind === 'procedural_solar_system'
-              ? 'procedural:solar_system'
-              : obj.modelKind === 'procedural_brain'
-                ? 'procedural:brain'
-                : obj.name;
+        let ref = obj.name;
+        switch (obj.modelKind) {
+          case 'procedural_eyeball':
+            ref = 'assets/eyeball.glb';
+            break;
+          case 'procedural_solar_system':
+            ref = 'procedural:solar_system';
+            break;
+          case 'procedural_brain':
+            ref = 'procedural:brain';
+            break;
+          case 'procedural_dna_helix':
+            ref = 'procedural:dna_helix';
+            break;
+          case 'procedural_atom':
+            ref = 'procedural:atom';
+            break;
+        }
         lines.push(`MODEL "${ref}" SCALE ${obj.scaleX}`);
         const rotY = obj.keyframes.find((k) => k.property === 'rotationY' && k.value !== 0);
         if (rotY) {
@@ -1236,8 +1254,9 @@ export function serializeProjectToPseudocode(project: Project): string {
           `SHAPE ${obj.shapeKind.toUpperCase()}${obj.labelText ? ` "${obj.labelText.replace(/"/g, "'")}"` : ''} AT ${Math.round(obj.x)},${Math.round(obj.y)} COLOR "${obj.color}"`,
         );
       } else if (obj.kind === 'educational') {
+        const command = obj.educationalKind === 'lower_third' ? 'LOWER_THIRD' : 'CALLOUT';
         lines.push(
-          `CALLOUT "${obj.title.replace(/"/g, "'")}"${obj.subtitle ? ` "${obj.subtitle.replace(/"/g, "'")}"` : ''} AT ${Math.round(obj.x)},${Math.round(obj.y)}`,
+          `${command} "${obj.title.replace(/"/g, "'")}"${obj.subtitle ? ` "${obj.subtitle.replace(/"/g, "'")}"` : ''} AT ${Math.round(obj.x)},${Math.round(obj.y)}`,
         );
       }
     }

@@ -130,8 +130,8 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarPro
       duration: Math.max(1.5, activeScene.duration - 0.5),
       visible: true,
       locked: false,
-      x: 50,
-      y: 65,
+      x: educationalKind === 'lower_third' ? 8 : 50,
+      y: educationalKind === 'lower_third' ? 82 : 65,
       z: 0,
       rotationX: 0,
       rotationY: 0,
@@ -146,15 +146,17 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarPro
       keyframes: [],
       educationalKind,
       title:
-        educationalKind === 'comparison'
+        educationalKind === 'lower_third'
+          ? 'YOUR TITLE HERE'
+          : educationalKind === 'comparison'
           ? 'CONCEPT A | CONCEPT B'
           : educationalKind === 'anatomical_label'
             ? 'KEY STRUCTURE'
             : label.toUpperCase(),
-      subtitle: 'Editable explanatory note',
+      subtitle: educationalKind === 'lower_third' ? 'Add a short supporting line' : 'Editable explanatory note',
       stepNumber: 1,
-      targetX: 50,
-      targetY: 48,
+      targetX: educationalKind === 'callout_bubble' ? 72 : 50,
+      targetY: educationalKind === 'callout_bubble' ? 34 : 48,
       items: ['Step 1: Input', 'Step 2: Process', 'Step 3: Result'],
     };
     addObject(activeScene.id, obj);
@@ -452,6 +454,7 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarPro
                 ['timeline_graphic', 'Horizontal Timeline'],
                 ['scientific_diagram', 'Key Takeaways Card'],
                 ['label', 'Clean Annotation Label'],
+                ['lower_third', 'Lower-Third Title Card'],
               ] as Array<[EducationalKind, string]>
             ).map(([kind, label]) => (
               <button
@@ -476,6 +479,8 @@ export function EditorLeftSidebar({ onOpenCaptionsDrawer }: EditorLeftSidebarPro
                   ['procedural_solar_system', 'Solar System Rig', 'Sun, 6 orbiting planets, Saturn rings & stars'],
                   ['procedural_brain', 'Human Brain Model', 'Hemispheres, cerebellum & neural pulse'],
                   ['procedural_sculpture', 'Studio Kinetic Sculpture', 'Brushed metallic torus & gyro rings'],
+                  ['procedural_dna_helix', 'DNA Double Helix', 'Animated twin strands with base-pair rungs'],
+                  ['procedural_atom', 'Procedural Atom', 'Glowing nucleus and animated electron orbits'],
                 ] as Array<[ProceduralModelKind, string, string]>
               ).map(([kind, title, desc]) => (
                 <button

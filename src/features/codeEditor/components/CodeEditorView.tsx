@@ -21,6 +21,7 @@ import { validateProjectPayload } from '../../../shared/storage/projectValidatio
 import { touchProject } from '../../../shared/store/projectMutations';
 import { useStudioStore } from '../../../shared/store/studioStore';
 import type { Project } from '../../../shared/types/project';
+import { getSourceLineRange } from '../diagnosticNavigation';
 import { parsePseudocodeToProject, serializeProjectToPseudocode } from '../pseudocodeParser';
 import { SAMPLE_PSEUDOCODE, SAMPLE_TS_SCRIPT } from '../samples';
 import { executeSandboxedSceneScript } from '../sandboxRunner';
@@ -51,6 +52,7 @@ export function CodeEditorView() {
   const [livePreviewEnabled, setLivePreviewEnabled] = useState<boolean>(true);
   const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
   const jsonFileInputRef = useRef<HTMLInputElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Real-time debounced Pseudocode DSL parsing when side-by-side Live Preview is enabled
   useEffect(() => {
@@ -63,7 +65,7 @@ export function CodeEditorView() {
       } else {
         setParsedProject(null);
       }
-    }, 280);
+    }, 250);
     return () => window.clearTimeout(timer);
   }, [pseudoSource, assets, livePreviewEnabled, mode]);
 
@@ -75,6 +77,17 @@ export function CodeEditorView() {
   };
 
   const lineCount = Math.max(1, currentCode.split('\n').length);
+
+  const jumpToDiagnosticLine = (requestedLine: number) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const range = getSourceLineRange(currentCode, requestedLine);
+    textarea.focus();
+    textarea.setSelectionRange(range.start, range.end);
+    const lineHeight = Number.parseFloat(window.getComputedStyle(textarea).lineHeight) || 20;
+    textarea.scrollTop = Math.max(0, (range.line - 1) * lineHeight - textarea.clientHeight / 3);
+  };
 
   const handleValidateAndBuild = async () => {
     setRunning(true);
@@ -375,6 +388,7 @@ export function CodeEditorView() {
                 ))}
               </div>
               <textarea
+                ref={textareaRef}
                 data-testid="code-editor-textarea"
                 spellCheck={false}
                 value={currentCode}
@@ -401,6 +415,7 @@ export function CodeEditorView() {
                   <div>ROTATE Y 360 DURATION 8</div>
                   <div>CAMERA ZOOM_IN|ORBIT_360 DURATION 5</div>
                   <div>CALLOUT &quot;Title&quot; &quot;Detail&quot; AT 50,78</div>
+                  <div>LOWER_THIRD &quot;Title&quot; &quot;Subtitle&quot; AT 8,82</div>
                   <div>TRANSITION CROSS_DISSOLVE DURATION 0.5</div>
                 </div>
               </details>
@@ -420,8 +435,11 @@ export function CodeEditorView() {
                 </div>
                 <div className="space-y-1.5 max-h-44 overflow-y-auto">
                   {diagnostics.map((d, idx) => (
-                    <div
+                    <button
+                      type="button"
                       key={idx}
+                      onClick={() => jumpToDiagnosticLine(d.line)}
+                      aria-label={`Jump to line ${d.line}: ${d.message}`}
                       className={`px-2.5 py-2 rounded text-xs flex items-start gap-2 border ${
                         d.severity === 'error'
                           ? 'bg-[#2a1519] border-[#5c232d] text-[#fca5a5]'
@@ -440,7 +458,7 @@ export function CodeEditorView() {
                       <span>
                         <strong className="font-mono">Line {d.line}:</strong> {d.message}
                       </span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>

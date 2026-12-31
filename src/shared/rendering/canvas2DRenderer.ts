@@ -374,6 +374,69 @@ export class Canvas2DRenderer {
     }
   }
 
+  private drawAnimatedPointer(
+    ctx: CanvasRenderingContext2D,
+    color: string,
+    targetX: number,
+    targetY: number,
+    originPx: number,
+    originPy: number,
+    canvasW: number,
+    canvasH: number,
+    cardW: number,
+    cardH: number,
+    clipTime: number,
+    scaleRef: number,
+  ): void {
+    const dx = (targetX / 100) * canvasW - originPx;
+    const dy = (targetY / 100) * canvasH - originPy;
+    if (Math.hypot(dx, dy) < Math.min(cardW, cardH) * 0.55) return;
+
+    const angle = Math.atan2(dy, dx);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const edgeDistance = Math.min(
+      Math.abs(cos) < 0.001 ? Number.POSITIVE_INFINITY : cardW / 2 / Math.abs(cos),
+      Math.abs(sin) < 0.001 ? Number.POSITIVE_INFINITY : cardH / 2 / Math.abs(sin),
+    );
+    const startX = cos * edgeDistance;
+    const startY = sin * edgeDistance;
+    const progress = interpolateRange(clipTime, [0, 0.72], [0, 1], 'ease_out');
+    const endX = startX + (dx - startX) * progress;
+    const endY = startY + (dy - startY) * progress;
+    const pointerAngle = Math.atan2(endY - startY, endX - startX);
+    const headSize = 9 * scaleRef;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(1.5, 2 * scaleRef);
+    ctx.lineCap = 'round';
+    ctx.setLineDash([6 * scaleRef, 4 * scaleRef]);
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.moveTo(endX, endY);
+    ctx.lineTo(
+      endX - Math.cos(pointerAngle - Math.PI / 6) * headSize,
+      endY - Math.sin(pointerAngle - Math.PI / 6) * headSize,
+    );
+    ctx.lineTo(
+      endX - Math.cos(pointerAngle + Math.PI / 6) * headSize,
+      endY - Math.sin(pointerAngle + Math.PI / 6) * headSize,
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(endX, endY, 3.5 * scaleRef, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   private drawEducationalObject(
     ctx: CanvasRenderingContext2D,
     obj: EducationalSceneObject,
@@ -387,21 +450,58 @@ export class Canvas2DRenderer {
     const intro = interpolateRange(clipTime, [0, 0.6], [0, 1], 'ease_out');
 
     switch (obj.educationalKind) {
+      case 'lower_third': {
+        const cardW = Math.min(canvasW * 0.78, 980 * scaleRef);
+        const cardH = 140 * scaleRef;
+        const slideIn = interpolateRange(clipTime, [0, 0.58], [0, 1], 'ease_out');
+        ctx.save();
+        ctx.globalAlpha *= intro;
+        ctx.translate((slideIn - 1) * 88 * scaleRef, (1 - slideIn) * 12 * scaleRef);
+        const gradient = ctx.createLinearGradient(0, -cardH / 2, cardW, cardH / 2);
+        gradient.addColorStop(0, 'rgba(10, 16, 27, 0.96)');
+        gradient.addColorStop(1, 'rgba(20, 32, 49, 0.92)');
+        this.roundRect(ctx, 0, -cardH / 2, cardW, cardH, 14 * scaleRef);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = Math.max(1, scaleRef);
+        ctx.stroke();
+
+        const accentW = 6 * scaleRef;
+        this.roundRect(ctx, 0, -cardH / 2, accentW, cardH, 3 * scaleRef);
+        ctx.fillStyle = obj.color;
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `700 ${Math.max(16, 32 * scaleRef)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(obj.title, 28 * scaleRef, -9 * scaleRef, cardW - 56 * scaleRef);
+        if (obj.subtitle) {
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = `400 ${Math.max(12, 21 * scaleRef)}px "DM Sans", sans-serif`;
+          ctx.fillText(obj.subtitle, 28 * scaleRef, 38 * scaleRef, cardW - 56 * scaleRef);
+        }
+        ctx.restore();
+        break;
+      }
+
       case 'anatomical_label': {
         if (typeof obj.targetX === 'number' && typeof obj.targetY === 'number') {
-          const dx = (obj.targetX / 100) * canvasW - originPx;
-          const dy = (obj.targetY / 100) * canvasH - originPy;
-          ctx.strokeStyle = obj.color;
-          ctx.lineWidth = Math.max(1.5, 2.5 * scaleRef);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(dx * intro, dy * intro);
-          ctx.stroke();
-
-          ctx.fillStyle = obj.color;
-          ctx.beginPath();
-          ctx.arc(dx * intro, dy * intro, 5 * scaleRef, 0, Math.PI * 2);
-          ctx.fill();
+          this.drawAnimatedPointer(
+            ctx,
+            obj.color,
+            obj.targetX,
+            obj.targetY,
+            originPx,
+            originPy,
+            canvasW,
+            canvasH,
+            300 * scaleRef,
+            92 * scaleRef,
+            clipTime,
+            scaleRef,
+          );
         }
         const cardW = 300 * scaleRef;
         const cardH = 92 * scaleRef;
@@ -464,6 +564,26 @@ export class Canvas2DRenderer {
       case 'label': {
         const w = 620 * scaleRef;
         const h = 128 * scaleRef;
+        if (
+          obj.educationalKind === 'callout_bubble' &&
+          typeof obj.targetX === 'number' &&
+          typeof obj.targetY === 'number'
+        ) {
+          this.drawAnimatedPointer(
+            ctx,
+            obj.color,
+            obj.targetX,
+            obj.targetY,
+            originPx,
+            originPy,
+            canvasW,
+            canvasH,
+            w,
+            h,
+            clipTime,
+            scaleRef,
+          );
+        }
         this.roundRect(ctx, -w / 2, -h / 2, w, h, 10 * scaleRef);
         ctx.fillStyle = 'rgba(15, 22, 34, 0.92)';
         ctx.fill();
